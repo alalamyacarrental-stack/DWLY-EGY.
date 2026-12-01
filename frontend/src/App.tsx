@@ -282,7 +282,6 @@ export default function App() {
 <a className="sw-campaign sw-men" href="#catalog" onClick={() => setPage("men")}>{campaignImage(menCampaign) && <img src={campaignImage(menCampaign) || ""} alt={menCampaign?.name_ar || "Menswear collection"} loading="lazy"/>}<span className="sw-campaign-index">CAMPAIGN / 01</span><strong>{lang === "ar" ? "رجالي" : "MEN’S EDIT"}</strong><i>{lang === "ar" ? "شوف المجموعة ↗" : "EXPLORE THE EDIT ↗"}</i></a>
 <a className="sw-campaign sw-women" href="#catalog" onClick={() => setPage("women")}>{campaignImage(womenCampaign) && <img src={campaignImage(womenCampaign) || ""} alt={womenCampaign?.name_ar || "Womenswear collection"} loading="lazy"/>}<span className="sw-campaign-index">CAMPAIGN / 02</span><strong>{lang === "ar" ? "حريمي" : "WOMEN’S EDIT"}</strong><i>{lang === "ar" ? "شوفي المجموعة ↗" : "EXPLORE THE EDIT ↗"}</i></a>
 </section>
-</section>
 <section className="dwly-drop-intro" aria-label={lang === 'ar' ? 'وصل جديد' : 'New arrivals'}>
   <div className="drop-intro-top"><span>DWLY / DROP 001</span><span>{lang === 'ar' ? 'اختيارات وصلت دلوقتي' : 'JUST LANDED — NO REPEATS'}</span></div>
   <div className="drop-intro-title"><h2>{lang === 'ar' ? <>الجديد<br/><i>له حضوره.</i></> : <>NEW IN.<br/><i>NO INTRO NEEDED.</i></>}</h2><span className="drop-index">01—03<br/>DWLY EGY</span></div>
