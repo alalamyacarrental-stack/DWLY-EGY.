@@ -25,6 +25,7 @@ function readGuestCart(): GuestLine[] {
 
 export default function App() {
   const [page, setPage] = useState<Page>('home')
+  const [lang, setLang] = useState<'ar' | 'en'>('ar')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
@@ -227,10 +228,13 @@ export default function App() {
     if (session?.user) await refreshRemoteCart(session.user.id);
     await loadProducts();
   }
-  const title = page === 'men' ? 'قسم الرجال' : page === 'women' ? 'قسم النساء' : page === 'shoes' ? 'الأحذية' : 'اختار اللي شبهك'
+  const title = lang === 'en' ? (page === 'men' ? 'MEN' : page === 'women' ? 'WOMEN' : page === 'shoes' ? 'FOOTWEAR' : 'FIND YOUR UNIFORM') : (page === 'men' ? 'قسم الرجال' : page === 'women' ? 'قسم النساء' : page === 'shoes' ? 'الأحذية' : 'اختار اللي شبهك')
+  const menCampaign = products.find(p => (p.gender === 'men' || p.gender === 'unisex') && p.images[0]?.path)
+  const womenCampaign = products.find(p => p.gender === 'women' && p.images[0]?.path)
+  const campaignImage = (product: Product | undefined) => product?.images[0] ? productImageUrl(product.images[0].path) : null
 
-  return <div className="app-shell">
-    <div className="topline">توصيل القاهرة 60 ج.م · الجيزة 75 ج.م · الدفع عند الاستلام</div>
+  return <div className="app-shell street-wall" dir={lang === "ar" ? "rtl" : "ltr"} data-language={lang}>
+    <div className="topline">{lang === "ar" ? "توصيل القاهرة 60 ج.م · الجيزة 75 ج.م · الدفع عند الاستلام" : "CAIRO DELIVERY EGP 60 · GIZA EGP 75 · CASH ON DELIVERY"}</div>
     <header className="site-header">
       <button className="icon-btn mobile-menu" aria-label="القائمة" onClick={() => setMobileNavOpen(value => !value) }><Menu size={21}/></button>
       <button className="wordmark" onClick={() => setNav('home')} aria-label="DWLY EGY الرئيسية"><span dir="ltr">dwly<span className="brand-dot">.</span>eg</span></button>
@@ -250,10 +254,25 @@ export default function App() {
     {!isSupabaseConfigured && <div className="config-alert">اربط المشروع ببيانات Supabase في ملف <code>frontend/.env</code> لعرض الكتالوج الحقيقي.</div>}
 
     {selectedProduct ? <ProductDetail product={selectedProduct} selected={selectedVariant} onSelect={setSelectedVariant} onBack={() => setSelectedProduct(null)} onAdd={() => selectedVariant && void addToCart(selectedVariant)} /> : page === 'admin' ? <AdminDashboard session={session} onExit={() => setNav(session ? 'account' : 'home')} /> : page === 'account' ? <AccountPage session={session} authReady={authReady} authMode={authMode} setAuthMode={setAuthMode} email={email} setEmail={setEmail} password={password} setPassword={setPassword} fullName={fullName} setFullName={setFullName} phone={phone} setPhone={setPhone} busy={authBusy} error={authError} onSubmit={submitAuth} onSignOut={signOut} /> : <>
-      {page === 'home' && <section className="hero">
-        <div className="hero-copy"><span className="eyebrow">NEW SEASON · DWLY EGY</span><h1>هدومك اللي<br/><em>بتشبهك.</em></h1><p>ستايلك يبدأ من هنا. اكتشف قطع مختارة بتفاصيل بسيطة وشخصية واضحة.</p><button className="primary-btn" onClick={() => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })}>اكتشف المجموعة <ArrowLeft size={17}/></button><div className="hero-meta"><span>01 / COLLECTION</span><span>MADE FOR YOUR EVERYDAY</span></div></div>
-        <div className="hero-art" aria-label="مساحة صور الحملة"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-caption"><span>DWLY</span><b>YOUR<br/>DAILY<br/>UNIFORM.</b></div><span className="hero-index">EGY — 2026</span></div>
-      </section>}
+      {page === 'home' && <section className="sw-hero">
+<div className="sw-hero-top"><span>INDEPENDENT EGYPTIAN STREETWEAR</span><span>CAIRO / GIZA — EST. 2026</span></div>
+<div className="sw-hero-grid"><div className="sw-hero-copy">
+<span className="sw-kicker"><i/> {lang === "ar" ? "ستايل الشارع · إصدار جديد" : "STREET CULTURE · NEW DROP"}</span>
+<h1>{lang === "ar" ? <>مش مجرد<br/><em>هدوم.</em><br/>دي هويتك.</> : <>NOT JUST<br/><em>CLOTHES.</em><br/>YOUR CODE.</>}</h1>
+<p>{lang === "ar" ? "قطع مختارة للناس اللي بتلبس شخصيتها. اكتشف الجديد من DWLY EGY." : "A considered uniform for people who wear their identity. Discover the latest from DWLY EGY."}</p>
+<button className="sw-cta" onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}>{lang === "ar" ? "اكتشف الجديد" : "SHOP THE DROP"} <ArrowLeft size={17}/></button>
+<div className="sw-hero-foot"><span>01 — 03</span><span>BUILT FOR THE EVERYDAY REBEL</span></div></div>
+<div className="sw-hero-visual">{campaignImage(menCampaign) ? <img className="sw-hero-photo" src={campaignImage(menCampaign) || ""} alt={menCampaign?.name_ar || "DWLY menswear campaign"} fetchPriority="high"/> : <div className="sw-photo-empty"><span>DWLY<br/>CAMPAIGN</span></div>}
+<div className="sw-photo-shade"/><div className="sw-sticker sw-sticker-top">NO<br/>RULES<span>✳</span></div>
+<div className="sw-photo-label"><span>DWLY EGY / 001</span><b>{lang === "ar" ? "البس بطريقتك." : "WEAR IT YOUR WAY."}</b></div>
+<svg className="sw-scribble" viewBox="0 0 180 90" aria-hidden="true"><path d="M8 68 C42 2 82 6 90 42 S140 90 172 15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/><path d="M150 13 L174 12 L169 36" fill="none" stroke="currentColor" strokeWidth="3"/></svg></div></div>
+<div className="sw-marquee"><div><span key={i}>STREET IS A STATE OF MIND <b>✳</b> DWLY EGY <b>✳</b> CAIRO TO THE WORLD <b>✳</b></span><span key={i}>STREET IS A STATE OF MIND <b>✳</b> DWLY EGY <b>✳</b> CAIRO TO THE WORLD <b>✳</b></span><span key={i}>STREET IS A STATE OF MIND <b>✳</b> DWLY EGY <b>✳</b> CAIRO TO THE WORLD <b>✳</b></span><span key={i}>STREET IS A STATE OF MIND <b>✳</b> DWLY EGY <b>✳</b> CAIRO TO THE WORLD <b>✳</b></span></div></div>
+</section>
+<section className="sw-campaigns">
+<a className="sw-campaign sw-men" href="#catalog" onClick={() => setPage("men")}>{campaignImage(menCampaign) && <img src={campaignImage(menCampaign) || ""} alt={menCampaign?.name_ar || "Menswear collection"} loading="lazy"/>}<span className="sw-campaign-index">CAMPAIGN / 01</span><strong>{lang === "ar" ? "ستايل رجالي" : "MEN’S EDIT"}</strong><i>{lang === "ar" ? "اكتشف المجموعة ↗" : "EXPLORE THE EDIT ↗"}</i></a>
+<a className="sw-campaign sw-women" href="#catalog" onClick={() => setPage("women")}>{campaignImage(womenCampaign) && <img src={campaignImage(womenCampaign) || ""} alt={womenCampaign?.name_ar || "Womenswear collection"} loading="lazy"/>}<span className="sw-campaign-index">CAMPAIGN / 02</span><strong>{lang === "ar" ? "ستايل حريمي" : "WOMEN’S EDIT"}</strong><i>{lang === "ar" ? "اكتشفي المجموعة ↗" : "EXPLORE THE EDIT ↗"}</i></a>
+</section>
+<section className="sw-editorial"><span className="sw-editorial-mark">DWLY<br/>— EGY</span><p>{lang === "ar" ? "الشارع هو منصتنا. التفاصيل هي لغتنا. اختار القطعة اللي بتحكي عنك." : "THE STREET IS OUR CANVAS. DETAILS ARE OUR LANGUAGE. FIND THE PIECES THAT SPEAK FOR YOU."}</p><span className="sw-editorial-note">CULTURE / COMMUNITY / CLOTHING</span></section>}
       <main id="catalog" className="catalog-section">
         <div className="section-heading"><div><span className="eyebrow">THE DWLY EDIT</span><h2>{title}</h2><p>{page === 'home' ? 'قطع مختارة من الكتالوج المنشور.' : 'اكتشف المنتجات المتاحة في هذا القسم.'}</p></div><span className="result-count">{filteredProducts.length.toString().padStart(2, '0')} PRODUCTS</span></div>
         <div className="catalog-tools"><label className="search-box"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="دوّر على منتج..." aria-label="ابحث عن منتج"/><kbd>⌕</kbd></label><label className="sort-box"><SlidersHorizontal size={16}/><span>ترتيب حسب</span><select value={sort} onChange={e => setSort(e.target.value)}><option value="newest">الأحدث</option><option value="featured">المميزة</option><option value="price-asc">السعر: الأقل</option><option value="price-desc">السعر: الأعلى</option></select><ChevronDown size={14}/></label></div>
