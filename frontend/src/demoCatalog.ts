@@ -2,34 +2,6 @@ import type { Product } from './types'
 
 // Entirely client-side sample catalog. No database writes or production storage paths.
 // Remote Unsplash image URLs are illustrative product photography for design evaluation.
-const photoSets = [
- ['photo-1521572163474-6864f9cf17ab','photo-1503342217505-b0a15ec3261c','photo-1529139574466-a303027c1d8b'],
- ['photo-1521572163474-6864f9cf17ab','photo-1503342217505-b0a15ec3261c'],
- ['photo-1521572163474-6864f9cf17ab','photo-1529139574466-a303027c1d8b'],
- ['photo- sweatshirt','photo- hoodie'],
- ['photo- hoodie','photo-1529139574466-a303027c1d8b'],
- ['photo-1529139574466-a303027c1d8b','photo-1521572163474-6864f9cf17ab'],
- ['photo- trousers','photo-1506629905607-d9a9c1e5f9a1'],
- ['photo-1506629905607-d9a9c1e5f9a1','photo- trousers'],
- ['photo-1506629905607-d9a9c1e5f9a1','photo-1529139574466-a303027c1d8b'],
- ['photo- sneakers','photo- sneaker2'],
- ['photo- sneaker2','photo- sneakers'],
- ['photo- sneakers','photo- sneaker2'],
- ['photo- bag','photo- bag2'],
- ['photo- bag2','photo- bag'],
- ['photo- accessories','photo- bag'],
- ['photo- accessories','photo-1529139574466-a303027c1d8b'],
-]
-const known = {
- 'photo- sweatshirt':'photo-1556821840-3a63f95609a7',
- 'photo- hoodie':'photo-1556821840-3a63f95609a7',
- 'photo- trousers':'photo-151った',
- 'photo- sneakers':'photo-1542291026-7eec264c27ff',
- 'photo- sneaker2':'photo-149 ?????',
- 'photo- bag':'photo-1553062407-98eeb64c6a62',
- 'photo- bag2':'photo-1584917865442-de89df76afd3',
- 'photo- accessories':'photo-1523170335258-f5ed11844a49',
-}
 const productsData = [
  {en:'Heavyweight Box Tee',ar:'تيشيرت بوكسّي ثقيل',cat:'tees',catAr:'تيشيرتات',gender:'unisex',price:690,desc:'قطن ثقيل بملمس ناعم، كتف ساقط وقصة واسعة بتوازن مدروس.'},
  {en:'Core Oversized Tee',ar:'تيشيرت أوفرسايزد أساسي',cat:'tees',catAr:'تيشيرتات',gender:'men',price:590,desc:'قطعة يومية بقصة مريحة وخامة قطنية عالية الجودة.'},
@@ -50,24 +22,6 @@ const productsData = [
 ]
 const colors=[{ar:'أسود',en:'Black',hex:'#17171B'},{ar:'أوف وايت',en:'Off White',hex:'#E9E2D6'},{ar:'برتقالي',en:'DWLY Orange',hex:'#FF5738'},{ar:'رمادي',en:'Stone Grey',hex:'#85817D'},{ar:'زيتي',en:'Olive',hex:'#62664A'}]
 const sizesByCat:Record<string,string[]>={tees:['S','M','L','XL'],hoodies:['S','M','L','XL'],shirts:['S','M','L','XL'],trousers:['30','32','34','36'],shoes:['40','41','42','43','44'],bags:['ONE SIZE']}
-const photos=[
- ['photo-1521572163474-6864f9cf17ab','photo-1503342217505-b0a15ec3261c','photo-1529139574466-a303027c1d8b'],
- ['photo-1503342217505-b0a15ec3261c','photo-1521572163474-6864f9cf17ab'],
- ['photo-1529139574466-a303027c1d8b','photo-1521572163474-6864f9cf17ab'],
- ['photo-1556821840-3a63f95609a7','photo-1556821840-3a63f95609a7'],
- ['photo-1556821840-3a63f95609a7','photo-1529139574466-a303027c1d8b'],
- ['photo-1556821840-3a63f95609a7','photo-1503342217505-b0a15ec3261c'],
- ['photo-1598033129183-c4f50c736f10','photo-1596755389378-c31d21fd1273'],
- ['photo-1598033129183-c4f50c736f10','photo-1529139574466-a303027c1d8b'],
- ['photo-1596755389378-c31d21fd1273','photo-1598033129183-c4f50c736f10'],
- ['photo-151 trousers','photo-1506629905607-d9a9c1e5f9a1'],
- ['photo-1506629905607-d9a9c1e5f9a1','photo-151 trousers'],
- ['photo-1506629905607-d9a9c1e5f9a1','photo-1598033129183-c4f50c736f10'],
- ['photo-1542291026-7eec264c27ff','photo-1495555961986-6d4c1ecb7be3'],
- ['photo-1495555961986-6d4c1ecb7be3','photo-1542291026-7eec264c27ff'],
- ['photo-1553062407-98eeb64c6a62','photo-1584917865442-de89df76afd3'],
- ['photo-1584917865442-de89df76afd3','photo-1553062407-98eeb64c6a62'],
-]
 const imageIds=[
 ['photo-1521572163474-6864f9cf17ab','photo-1503342217505-b0a15ec3261c','photo-1529139574466-a303027c1d8b'],
 ['photo-1503342217505-b0a15ec3261c','photo-1521572163474-6864f9cf17ab'],
