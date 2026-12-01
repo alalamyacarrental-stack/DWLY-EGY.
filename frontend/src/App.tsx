@@ -434,3 +434,4 @@ function AccountPage(props: {
     {props.error && <p className="form-error">{props.error}</p>}<button className="primary-btn full-btn" disabled={props.busy || !isSupabaseConfigured}>{props.busy ? <LoaderCircle className="spin"/> : <LogIn size={17}/>} {props.lang === 'en' ? (props.authMode === 'signin' ? 'SIGN IN' : 'CREATE ACCOUNT') : (props.authMode === 'signin' ? 'دخول' : 'اعمل حساب')}</button>
     <button type="button" className="text-btn" onClick={() => props.setAuthMode(props.authMode === 'signin' ? 'signup' : 'signin')}>{props.lang === 'en' ? (props.authMode === 'signin' ? 'NEW TO DWLY? CREATE AN ACCOUNT' : 'ALREADY A MEMBER? SIGN IN') : (props.authMode === 'signin' ? 'لسه معندكش حساب؟ اعمل حساب جديد' : 'عندك حساب؟ سجّل دخولك')}</button>
   </form></main>
+}
