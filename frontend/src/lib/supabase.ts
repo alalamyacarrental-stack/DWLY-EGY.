@@ -11,6 +11,8 @@ export const supabase = isSupabaseConfigured
   : null
 
 export function productImageUrl(path?: string | null) {
-  if (!path || !supabase) return null
+  if (!path) return null
+  if (/^https?:\/\//i.test(path)) return path
+  if (!supabase) return null
   return supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl
 }
