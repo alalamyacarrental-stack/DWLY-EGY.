@@ -268,12 +268,12 @@ export default function App() {
 <div className="sw-hero-top"><span>{lang === 'ar' ? 'اختيارات ليها شخصية' : 'A DIFFERENT POINT OF VIEW'}</span><span>{lang === 'ar' ? 'القاهرة / الجيزة — من 2026' : 'CAIRO / GIZA — EST. 2026'}</span></div>
 <div className="sw-hero-grid"><div className="sw-hero-copy">
 <span className="sw-kicker"><i/> {lang === "ar" ? "وصل جديد · اختيارات مختلفة" : "NEW ARRIVALS · NEW PERSPECTIVE"}</span>
-<h1>{lang === "ar" ? <>مش محتاج<br/><em>تشرح.</em><br/>اختار اللي شبهك.</> : <>LESS<br/><em>EXPLAINING.</em><br/>MORE YOU.</>}</h1>
-<p>{lang === "ar" ? "كل تفصيلة بتفرق. اختار القطع اللي بتعبّر عنك من غير كلام كتير." : "Thoughtful pieces. Distinct details. Find what feels like you."}</p>
+<h1>{lang === "ar" ? <>مش نسخة<br/><em>من حد.</em><br/>دي حكايتك.</> : <>NO COPY.<br/><em>JUST</em><br/>CHARACTER.</>}</h1>
+<p>{lang === "ar" ? "اختيارات جريئة، وتفاصيل معمولة عشان تفضل فاكرها." : "Distinct pieces. Unexpected details. Nothing ordinary."}</p>
 <button className="sw-cta" onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })}>{lang === "ar" ? "شوف الجديد" : "SHOP THE DROP"} <ArrowLeft size={17}/></button>
 <div className="sw-hero-foot"><span>01 — 03</span><span>{lang === 'ar' ? 'على ذوقك. بطريقتك.' : 'MADE TO FEEL LIKE YOU'}</span></div></div>
 <div className="sw-hero-visual">{campaignImage(menCampaign) ? <img className="sw-hero-photo" src={campaignImage(menCampaign) || ""} alt={menCampaign?.name_ar || "DWLY menswear campaign"} fetchPriority="high"/> : <div className="sw-photo-empty"><span>DWLY<br/>CAMPAIGN</span></div>}
-<div className="sw-photo-shade"/><div className="dwly-orbit-art" aria-hidden="true"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="91"/><circle cx="120" cy="120" r="68"/><path d="M73 53h51c45 0 72 27 72 67s-27 67-72 67H73z"/><path d="M106 83v74h18c25 0 40-14 40-37s-15-37-40-37z"/><path d="M29 120h42M169 120h42M120 29v25M120 186v25"/></svg><span>DWLY / 01</span></div><div className="sw-sticker sw-sticker-top">DWLY<br/>EGY<span>✳</span></div>
+<div className="sw-photo-shade"/><div className="dwly-orbit-art dwly-kinetic-mark" aria-hidden="true"><svg viewBox="0 0 240 240"><defs><linearGradient id="dwly-signal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="currentColor"/><stop offset="1" stopColor="#7774ff"/></linearGradient></defs><circle className="mark-ring mark-ring-a" cx="120" cy="120" r="104"/><circle className="mark-ring mark-ring-b" cx="120" cy="120" r="78"/><path className="mark-d" d="M57 40h65c48 0 81 32 81 80s-33 80-81 80H57z"/><path className="mark-cut" d="M101 75v90h22c27 0 44-17 44-45s-17-45-44-45z"/><path className="mark-cross" d="M18 120h42M180 120h42M120 18v42M120 180v42"/></svg><span>DWLY / SIGNAL 01</span><b className="dwly-type-ghost">D</b></div><div className="sw-sticker sw-sticker-top">DWLY<br/>EGY<span>✳</span></div>
 <div className="sw-photo-label"><span>DWLY EGY / 001</span><b>{lang === "ar" ? "البس على طريقتك." : "WEAR IT YOUR WAY."}</b></div>
 <svg className="sw-scribble" viewBox="0 0 180 90" aria-hidden="true"><path d="M8 68 C42 2 82 6 90 42 S140 90 172 15" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/><path d="M150 13 L174 12 L169 36" fill="none" stroke="currentColor" strokeWidth="3"/></svg></div></div>
 <div className="sw-marquee"><div>{Array.from({length:4},(_,i)=><span key={i}>{lang === 'ar' ? 'اختياراتك بتقول كتير' : 'DETAILS MAKE THE DIFFERENCE'} <b>✳</b> DWLY EGY <b>✳</b> {lang === 'ar' ? 'خليك على طبيعتك' : 'MAKE IT YOURS'} <b>✳</b></span>)}</div></div>
@@ -281,6 +281,13 @@ export default function App() {
 <section className="sw-campaigns">
 <a className="sw-campaign sw-men" href="#catalog" onClick={() => setPage("men")}>{campaignImage(menCampaign) && <img src={campaignImage(menCampaign) || ""} alt={menCampaign?.name_ar || "Menswear collection"} loading="lazy"/>}<span className="sw-campaign-index">CAMPAIGN / 01</span><strong>{lang === "ar" ? "رجالي" : "MEN’S EDIT"}</strong><i>{lang === "ar" ? "شوف المجموعة ↗" : "EXPLORE THE EDIT ↗"}</i></a>
 <a className="sw-campaign sw-women" href="#catalog" onClick={() => setPage("women")}>{campaignImage(womenCampaign) && <img src={campaignImage(womenCampaign) || ""} alt={womenCampaign?.name_ar || "Womenswear collection"} loading="lazy"/>}<span className="sw-campaign-index">CAMPAIGN / 02</span><strong>{lang === "ar" ? "حريمي" : "WOMEN’S EDIT"}</strong><i>{lang === "ar" ? "شوفي المجموعة ↗" : "EXPLORE THE EDIT ↗"}</i></a>
+</section>
+</section>
+<section className="dwly-drop-intro" aria-label={lang === 'ar' ? 'وصل جديد' : 'New arrivals'}>
+  <div className="drop-intro-top"><span>DWLY / DROP 001</span><span>{lang === 'ar' ? 'اختيارات وصلت دلوقتي' : 'JUST LANDED — NO REPEATS'}</span></div>
+  <div className="drop-intro-title"><h2>{lang === 'ar' ? <>الجديد<br/><i>له حضوره.</i></> : <>NEW IN.<br/><i>NO INTRO NEEDED.</i></>}</h2><span className="drop-index">01—03<br/>DWLY EGY</span></div>
+  <div className="drop-intro-products">{products.filter(p=>p.images[0]?.path).slice(0,3).map(product=><ProductCard key={'drop-'+product.id} product={product} onOpen={openProduct} lang={lang}/>)}</div>
+  <div className="drop-intro-bottom"><span>{lang === 'ar' ? 'الكمية والتفاصيل حسب المتاح في المتجر' : 'REAL STOCK. REAL DETAILS.'}</span><span>SCROLL TO EXPLORE ↓</span></div>
 </section>
 <section className="sw-editorial"><span className="sw-editorial-mark">DWLY<br/>— EGY</span><p>{lang === "ar" ? "كل قطعة ليها سبب. اختار اللي يضيف لحضورك، مش اللي يغيّرك." : "EVERY PIECE HAS A POINT. CHOOSE WHAT ADDS TO YOU, NEVER WHAT CHANGES YOU."}</p><span className="sw-editorial-note">CULTURE / COMMUNITY / CLOTHING</span></section>
 <section className="sw-social" aria-labelledby="sw-social-title">
