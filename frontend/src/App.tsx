@@ -7,8 +7,11 @@ import { isSupabaseConfigured, productImageUrl, supabase } from './lib/supabase'
 import type { CartLine, Product, ProductVariant } from './types'
 import type { Session } from '@supabase/supabase-js'
 import AdminDashboard from './AdminDashboard'
+import { DEMO_PRODUCTS } from './demoCatalog'
 
 const CART_KEY = 'dwly_egy_guest_cart_v1'
+const DEMO_CART_KEY = 'dwly_egy_demo_cart_v1'
+type StoreMode = 'demo' | 'live'
 type Page = 'home' | 'men' | 'women' | 'shoes' | 'account' | 'admin'
 type GuestLine = { variantId: string; quantity: number }
 
@@ -16,14 +19,15 @@ function money(value: number) {
   return new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 }).format(value) + ' ج.م'
 }
 
-function readGuestCart(): GuestLine[] {
+function readGuestCart(key = CART_KEY): GuestLine[] {
   try {
-    const value = JSON.parse(localStorage.getItem(CART_KEY) || '[]') as GuestLine[]
+    const value = JSON.parse(localStorage.getItem(key) || '[]') as GuestLine[]
     return Array.isArray(value) ? value.filter(x => x && typeof x.variantId === 'string' && Number.isInteger(x.quantity) && x.quantity > 0 && x.quantity <= 20) : []
   } catch { return [] }
 }
 
 export default function App() {
+  const [mode, setMode] = useState<StoreMode>(() => localStorage.getItem('dwly_store_mode') === 'live' ? 'live' : 'demo')
   const [page, setPage] = useState<Page>('home')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [products, setProducts] = useState<Product[]>([])
@@ -37,7 +41,7 @@ export default function App() {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null)
   const [cartOpen, setCartOpen] = useState(false)
   const [cartLines, setCartLines] = useState<CartLine[]>([])
-  const [guestLines, setGuestLines] = useState<GuestLine[]>(readGuestCart)
+  const [guestLines, setGuestLines] = useState<GuestLine[]>(() => readGuestCart(localStorage.getItem('dwly_store_mode') === 'live' ? CART_KEY : DEMO_CART_KEY))
   const [notice, setNotice] = useState('')
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin')
   const [authBusy, setAuthBusy] = useState(false)
@@ -50,6 +54,7 @@ export default function App() {
   const [orderConfirmation, setOrderConfirmation] = useState<{ order_number: string; total: number } | null>(null)
 
   const loadProducts = useCallback(async () => {
+    if (mode === 'demo') { setProducts(DEMO_PRODUCTS); setLoadError(''); setLoading(false); return }
     if (!supabase) { setProducts([]); setLoadError(''); setLoading(false); return }
     setLoading(true); setLoadError('')
     const { data, error } = await supabase.from('products').select(`
@@ -90,7 +95,7 @@ export default function App() {
       setProducts(normalized)
     }
     setLoading(false)
-  }, [])
+  }, [mode])
 
   const refreshRemoteCart = useCallback(async (uid: string, catalog = products, silent = false) => {
     if (!supabase) return
@@ -125,7 +130,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (!session?.user || products.length === 0) return
+    if (mode === 'demo' || !session?.user || products.length === 0) return
     let active = true
     const sync = async () => {
       if (!supabase) return
@@ -140,11 +145,11 @@ export default function App() {
     }
     void sync()
     return () => { active = false }
-  }, [session?.user.id, products, refreshRemoteCart])
+  }, [mode, session?.user.id, products, refreshRemoteCart])
 
   useEffect(() => {
-    if (!session) localStorage.setItem(CART_KEY, JSON.stringify(guestLines))
-  }, [guestLines, session])
+    if (!session || mode === 'demo') localStorage.setItem(mode === 'demo' ? DEMO_CART_KEY : CART_KEY, JSON.stringify(guestLines))
+  }, [guestLines, session, mode])
 
   const filteredProducts = useMemo(() => {
     let list = [...products]
@@ -159,8 +164,8 @@ export default function App() {
     return list
   }, [products, page, query, sort])
 
-  const count = session ? cartLines.reduce((n, x) => n + x.quantity, 0) : guestLines.reduce((n, x) => n + x.quantity, 0)
-  const subtotal = session ? cartLines.reduce((n, x) => n + Number(x.variant.price_override ?? x.product.base_price) * x.quantity, 0)
+  const count = mode === 'live' && session ? cartLines.reduce((n, x) => n + x.quantity, 0) : guestLines.reduce((n, x) => n + x.quantity, 0)
+  const subtotal = mode === 'live' && session ? cartLines.reduce((n, x) => n + Number(x.variant.price_override ?? x.product.base_price) * x.quantity, 0)
     : guestLines.reduce((n, x) => {
       const p = products.find(product => product.variants.some(v => v.id === x.variantId))
       const v = p?.variants.find(v => v.id === x.variantId)
@@ -176,8 +181,8 @@ export default function App() {
   const setNav = (next: Page) => { setMobileNavOpen(false); setPage(next); setSelectedProduct(null); setQuery(''); window.scrollTo({ top: 0, behavior: 'smooth' }) }
 
   const addToCart = async (variant: ProductVariant) => {
-    // Adding an item is intentionally silent: no toast and no automatic cart popup.
     setNotice('')
+    if (mode === 'demo') { setGuestLines(old => { const found = old.find(x => x.variantId === variant.id); return found ? old.map(x => x.variantId === variant.id ? { ...x, quantity: Math.min(20, x.quantity + 1) } : x) : [...old, { variantId: variant.id, quantity: 1 }] }); return }
     if (session && supabase) {
       const current = cartLines.find(x => x.variantId === variant.id)?.quantity || 0
       const { error } = await supabase.rpc('cart_set_item', { p_variant_id: variant.id, p_quantity: current + 1 })
@@ -193,6 +198,7 @@ export default function App() {
   }
 
   const updateQuantity = async (line: CartLine, quantity: number) => {
+    if (mode === 'demo') { setGuestLines(old => quantity <= 0 ? old.filter(x => x.variantId !== line.variantId) : old.map(x => x.variantId === line.variantId ? { ...x, quantity: Math.min(20, quantity) } : x)); return }
     if (session && supabase) {
       const { error } = await supabase.rpc('cart_set_item', { p_variant_id: line.variantId, p_quantity: quantity })
       if (error) { setNotice('تعذر تحديث الكمية. تأكد من المخزون.'); return }
@@ -218,19 +224,22 @@ export default function App() {
 
   const signOut = async () => { if (supabase) await supabase.auth.signOut(); setCartLines([]); setPage('home') }
   const startCheckout = () => {
+    if (mode === 'demo') { if (!guestLines.length) { setNotice('السلة فارغة. أضف منتجات للتجربة.'); return }; setCartOpen(false); setCheckoutOpen(true); return }
     if (!session) { setCartOpen(false); setPage('account'); setNotice('سجّل الدخول أولًا لإتمام الطلب وحفظه في حسابك.'); return }
     if (!cartLines.length) { setNotice('السلة فارغة. أضف منتجات قبل إتمام الطلب.'); return }
     setCartOpen(false); setCheckoutOpen(true)
   }
   const checkoutSucceeded = async (order: { order_number: string; total: number }) => {
-    setCheckoutOpen(false); setOrderConfirmation(order); setCartLines([]); setGuestLines([]);
+    setCheckoutOpen(false); setOrderConfirmation(order); setCartLines([]); setGuestLines([]); localStorage.removeItem(mode === 'demo' ? DEMO_CART_KEY : CART_KEY);
     if (session?.user) await refreshRemoteCart(session.user.id);
     await loadProducts();
   }
+  const switchMode = (next: StoreMode) => { if (next === mode) return; setMode(next); localStorage.setItem('dwly_store_mode', next); setGuestLines(readGuestCart(next === 'demo' ? DEMO_CART_KEY : CART_KEY)); setCartLines([]); setSelectedProduct(null); setSelectedVariant(null); setCartOpen(false); setCheckoutOpen(false); setOrderConfirmation(null); setPage('home'); setNotice(next === 'demo' ? 'DEMO MODE — بيانات محلية ولا توجد طلبات حقيقية.' : 'LIVE STORE — بيانات المتجر الحقيقية.'); }
+
   const title = page === 'men' ? 'قسم الرجال' : page === 'women' ? 'قسم النساء' : page === 'shoes' ? 'الأحذية' : 'اختار اللي شبهك'
 
   return <div className="app-shell">
-    <div className="topline">توصيل القاهرة 60 ج.م · الجيزة 75 ج.م · الدفع عند الاستلام</div>
+    <div className={mode === 'demo' ? 'topline demo-topline' : 'topline'}>{mode === 'demo' ? 'DEMO MODE · كتالوج وأسعار ومخزون تجريبي — لن يتم إنشاء طلب حقيقي' : 'توصيل القاهرة 60 ج.م · الجيزة 75 ج.م · الدفع عند الاستلام'}</div>
     <header className="site-header">
       <button className="icon-btn mobile-menu" aria-label="القائمة" onClick={() => setMobileNavOpen(value => !value) }><Menu size={21}/></button>
       <button className="wordmark" onClick={() => setNav('home')} aria-label="DWLY EGY الرئيسية"><span dir="ltr">dwly<span className="brand-dot">.</span>eg</span></button>
@@ -241,13 +250,14 @@ export default function App() {
       </nav>
       {mobileNavOpen && <nav className="mobile-nav-panel" aria-label="أقسام المتجر"><button onClick={() => setNav('men')}>رجالي</button><button onClick={() => setNav('women')}>حريمي</button><button onClick={() => setNav('shoes')}>أحذية</button><button onClick={() => setNav('account')}>حسابي</button></nav>}
       <div className="header-actions">
+        <div className="mode-switch" role="group" aria-label="Store mode"><button className={mode === 'demo' ? 'selected' : ''} onClick={() => switchMode('demo')}>DEMO</button><button className={mode === 'live' ? 'selected' : ''} onClick={() => switchMode('live')}>LIVE</button></div>
         <button className="icon-btn account-action" aria-label="حسابي" onClick={() => setNav('account')}><UserRound size={20}/></button>
-        {session && <button className="admin-entry" onClick={() => setNav('admin')}>الإدارة</button>}
+        {mode === 'live' && session && <button className="admin-entry" onClick={() => setNav('admin')}>الإدارة</button>}
         <button className="cart-action" onClick={() => setCartOpen(true)}><ShoppingBag size={18}/><span>السلة</span><b>{count}</b></button>
       </div>
     </header>
 
-    {!isSupabaseConfigured && <div className="config-alert">اربط المشروع ببيانات Supabase في ملف <code>frontend/.env</code> لعرض الكتالوج الحقيقي.</div>}
+    {mode === 'live' && !isSupabaseConfigured && <div className="config-alert">اربط المشروع ببيانات Supabase في ملف <code>frontend/.env</code> لعرض الكتالوج الحقيقي.</div>}
 
     {selectedProduct ? <ProductDetail product={selectedProduct} selected={selectedVariant} onSelect={setSelectedVariant} onBack={() => setSelectedProduct(null)} onAdd={() => selectedVariant && void addToCart(selectedVariant)} /> : page === 'admin' ? <AdminDashboard session={session} onExit={() => setNav(session ? 'account' : 'home')} /> : page === 'account' ? <AccountPage session={session} authReady={authReady} authMode={authMode} setAuthMode={setAuthMode} email={email} setEmail={setEmail} password={password} setPassword={setPassword} fullName={fullName} setFullName={setFullName} phone={phone} setPhone={setPhone} busy={authBusy} error={authError} onSubmit={submitAuth} onSignOut={signOut} /> : <>
       {page === 'home' && <section className="hero" aria-labelledby="dwly-home-title">
@@ -266,6 +276,7 @@ export default function App() {
         </svg><div className="hero-light-slice"/></div><div className="hero-caption"><span>DWLY / FORM STUDY 01</span><b>FOLD<br/>INTO<br/>YOUR DAY.</b></div><span className="hero-index">CAIRO — 001</span><div className="hero-art-note"><span>01</span><span>FORM / FUNCTION / FEEL</span></div></div>
       </section>}
       <main id="catalog" className="catalog-section">
+        {mode === 'demo' && <div className="demo-disclaimer"><b>DEMO CATALOG / 16 SAMPLE ITEMS</b><span>بيانات محلية منفصلة · الأسعار والمخزون للتجربة فقط · الصور مرجعية تجريبية</span></div>}
         <div className="section-heading"><div><span className="eyebrow">THE DWLY EDIT</span><h2>{title}</h2><p>{page === 'home' ? 'قطع مختارة من الكتالوج المنشور.' : 'اكتشف المنتجات المتاحة في هذا القسم.'}</p></div><span className="result-count">{filteredProducts.length.toString().padStart(2, '0')} PRODUCTS</span></div>
         <div className="catalog-tools"><label className="search-box"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="دوّر على منتج..." aria-label="ابحث عن منتج"/><kbd>⌕</kbd></label><label className="sort-box"><SlidersHorizontal size={16}/><span>ترتيب حسب</span><select value={sort} onChange={e => setSort(e.target.value)}><option value="newest">الأحدث</option><option value="featured">المميزة</option><option value="price-asc">السعر: الأقل</option><option value="price-desc">السعر: الأعلى</option></select><ChevronDown size={14}/></label></div>
         {!isSupabaseConfigured ? <div className="state-panel error-state">اتصال Supabase غير مُعد. لم نستخدم منتجات أو مخزونًا تجريبيًا بدلًا من البيانات الحقيقية.</div> : loading ? <div className="state-panel catalog-loading"><div className="loading-fold" aria-hidden="true"><span/><i/><b/></div><span>بنحمّل المنتجات من المتجر...</span><small>DWLY / LOADING THE EDIT</small></div> : loadError ? <div className="state-panel error-state">{loadError}<button onClick={() => void loadProducts()}>إعادة المحاولة</button></div> : filteredProducts.length === 0 ? <div className="empty-catalog"><div className="empty-mark">DWLY</div><h3>{products.length === 0 ? 'لسه مفيش منتجات منشورة' : 'مفيش نتائج للبحث ده'}</h3><p>{products.length === 0 ? 'لما تضيف منتجات حقيقية وتفعّل نشرها هتظهر هنا تلقائيًا.' : 'جرّب كلمة بحث تانية أو اختار قسم مختلف.'}</p>{query && <button className="text-btn" onClick={() => setQuery('')}>مسح البحث</button>}</div> : <div className="product-grid">{filteredProducts.map(product => <ProductCard key={product.id} product={product} onOpen={openProduct} />)}</div>}
@@ -279,7 +290,8 @@ export default function App() {
       <div className="cart-lines">{(session ? cartLines : guestLines.map(line => { const p = products.find(x => x.variants.some(v => v.id === line.variantId)); const v = p?.variants.find(x => x.id === line.variantId); return p && v ? { ...line, product: p, variant: v } : null }).filter(Boolean) as CartLine[]).map(line => <div className="cart-line" key={line.variantId}><div className="cart-thumb">{line.product.images[0] && <img src={productImageUrl(line.product.images[0].path) || ''} alt="" loading="lazy" decoding="async" width={78} height={95} onError={e => { e.currentTarget.style.display = 'none' }}/>}</div><div className="cart-line-info"><b>{line.product.name_ar}</b><small>{line.variant.size?.label || 'مقاس موحد'} · {line.variant.color?.name_ar || 'لون'}</small><strong>{money(Number(line.variant.price_override ?? line.product.base_price))}</strong><div className="quantity-control"><button onClick={() => void updateQuantity(line, line.quantity - 1)} aria-label="تقليل"><Minus size={13}/></button><span>{line.quantity}</span><button onClick={() => void updateQuantity(line, Math.min(20, line.quantity + 1))} aria-label="زيادة"><Plus size={13}/></button></div></div><button className="remove-line" onClick={() => void updateQuantity(line, 0)} aria-label="حذف المنتج"><X size={16}/></button></div>)}</div>
       <div className="drawer-summary"><div><span>المجموع الفرعي</span><b>{money(subtotal)}</b></div><p>الشحن والخصومات يتم حسابهم في خطوة إتمام الطلب.</p><button className="primary-btn full-btn" onClick={startCheckout}>إتمام الطلب</button></div></>}
     </aside></div>}
-    {checkoutOpen && session && <CheckoutPanel session={session} onClose={() => setCheckoutOpen(false)} onSuccess={checkoutSucceeded} />}
+    {checkoutOpen && mode === 'demo' && <DemoCheckoutPanel subtotal={subtotal} count={count} onClose={() => setCheckoutOpen(false)} onSuccess={checkoutSucceeded} />}
+    {checkoutOpen && mode === 'live' && session && <CheckoutPanel session={session} onClose={() => setCheckoutOpen(false)} onSuccess={checkoutSucceeded} />}
     {orderConfirmation && <div className="overlay"><section className="checkout-panel order-success"><div className="success-mark"><Check size={30}/></div><span className="eyebrow">ORDER CONFIRMED</span><h2>طلبك اتسجل بنجاح</h2><p>رقم الطلب</p><strong className="order-number">{orderConfirmation.order_number}</strong><h3>{money(orderConfirmation.total)}</h3><p>الدفع عند الاستلام. تقدر تتابع حالة الطلب من حسابك.</p><button className="primary-btn full-btn" onClick={() => { setOrderConfirmation(null); setPage('account') }}>متابعة طلباتي</button><button className="text-btn" onClick={() => setOrderConfirmation(null)}>العودة للمتجر</button></section></div>}
     {notice && <div className="toast" role="status"><Check size={16}/>{notice}<button onClick={() => setNotice('')} aria-label="إغلاق"><X size={14}/></button></div>}
   </div>
@@ -293,15 +305,15 @@ const ProductCard = memo(function ProductCard({ product, onOpen }: { product: Pr
   const soldOut = product.variants.length > 0 && product.variants.every(variant => !variant.in_stock)
   return <article className="product-card"><button className="product-image" onClick={() => onOpen(product)} aria-label={`عرض ${product.name_ar}`}>
     {image ? <img src={productImageUrl(image.path) || ''} alt={image.alt_ar || product.name_ar} loading="lazy" decoding="async" width={600} height={800} sizes="(max-width: 640px) 48vw, (max-width: 900px) 30vw, 23vw" onError={e => { e.currentTarget.style.display = 'none' }}/> : <div className="image-placeholder"><span>DWLY<br/><small>NO IMAGE</small></span></div>}
-    {product.is_featured && <span className="product-tag">اختيار DWLY</span>}{soldOut && <span className="product-tag sold-out">نفد المخزون</span>}<span className="quick-view">عرض المنتج <ArrowUpLeft size={15}/></span>
-  </button><div className="product-info"><div><span className="product-category">{product.category?.name_ar || 'DWLY EGY'}</span><h3>{product.name_ar}</h3></div><div className="product-prices"><b>{money(displayPrice)}</b>{product.compare_at_price && <del>{money(product.compare_at_price)}</del>}</div></div><button className="card-open" onClick={() => onOpen(product)}>اختار المقاس واللون <ArrowLeft size={15}/></button></article>
+    {product.id.startsWith('demo-') && <span className="product-tag demo-product-tag">DEMO ITEM</span>}{product.is_featured && <span className="product-tag">اختيار DWLY</span>}{soldOut && <span className="product-tag sold-out">نفد المخزون</span>}<span className="quick-view">عرض المنتج <ArrowUpLeft size={15}/></span>
+  </button><div className="product-info"><div><span className="product-category">{product.category?.name_ar || 'DWLY EGY'}</span><h3>{product.name_ar}</h3></div><div className="product-prices"><b>{product.id.startsWith('demo-') ? 'DEMO · ' : ''}{money(displayPrice)}</b>{product.compare_at_price && <del>{money(product.compare_at_price)}</del>}</div></div><button className="card-open" onClick={() => onOpen(product)}>اختار المقاس واللون <ArrowLeft size={15}/></button></article>
 })
 function ProductDetail({ product, selected, onSelect, onBack, onAdd }: { product: Product; selected: ProductVariant | null; onSelect: (v: ProductVariant) => void; onBack: () => void; onAdd: () => void }) {
   const [activeImage, setActiveImage] = useState(0)
   const image = product.images[activeImage]
   const sizes = [...new Map(product.variants.filter(v => v.size).map(v => [v.size!.id, v.size!])).values()]
   const colors = [...new Map(product.variants.filter(v => v.color).map(v => [v.color!.id, v.color!])).values()]
-  return <main className="detail-page"><button className="back-link" onClick={onBack}><ArrowLeft size={16}/> العودة للمنتجات</button><div className="detail-layout"><div className="detail-gallery"><div className="detail-main-image">{image ? <img src={productImageUrl(image.path) || ''} alt={image.alt_ar || product.name_ar} loading={activeImage === 0 ? 'eager' : 'lazy'} decoding="async" width={800} height={1000} onError={e => { e.currentTarget.style.display = 'none' }}/> : <div className="image-placeholder"><span>DWLY</span></div>}</div><div className="detail-thumbs">{product.images.map((img, index) => <button className={index === activeImage ? 'selected' : ''} key={img.id} onClick={() => setActiveImage(index)}><img src={productImageUrl(img.path) || ''} alt={img.alt_ar || ''} loading="lazy" decoding="async" width={65} height={78} onError={e => { e.currentTarget.style.display = 'none' }}/></button>)}</div></div><div className="detail-copy"><span className="eyebrow">{product.category?.name_ar || 'DWLY EGY'}</span><h1>{product.name_ar}</h1><div className="detail-price">{money(Number(selected?.price_override ?? product.base_price))}{product.compare_at_price && <del>{money(product.compare_at_price)}</del>}</div><p>{product.description_ar || 'تفاصيل المنتج ومواصفاته ستظهر هنا عند إضافتها من إدارة المتجر.'}</p>
+  return <main className="detail-page"><button className="back-link" onClick={onBack}><ArrowLeft size={16}/> العودة للمنتجات</button><div className="detail-layout"><div className="detail-gallery"><div className="detail-main-image">{image ? <img src={productImageUrl(image.path) || ''} alt={image.alt_ar || product.name_ar} loading={activeImage === 0 ? 'eager' : 'lazy'} decoding="async" width={800} height={1000} onError={e => { e.currentTarget.style.display = 'none' }}/> : <div className="image-placeholder"><span>DWLY</span></div>}</div><div className="detail-thumbs">{product.images.map((img, index) => <button className={index === activeImage ? 'selected' : ''} key={img.id} onClick={() => setActiveImage(index)}><img src={productImageUrl(img.path) || ''} alt={img.alt_ar || ''} loading="lazy" decoding="async" width={65} height={78} onError={e => { e.currentTarget.style.display = 'none' }}/></button>)}</div></div><div className="detail-copy"><span className="eyebrow">{product.id.startsWith('demo-') ? 'DEMO PRODUCT · ' : ''}{product.category?.name_ar || 'DWLY EGY'}</span><h1>{product.name_ar}</h1><div className="detail-price">{product.id.startsWith('demo-') ? 'DEMO · ' : ''}{money(Number(selected?.price_override ?? product.base_price))}{product.compare_at_price && <del>{money(product.compare_at_price)}</del>}</div><p>{product.description_ar || 'تفاصيل المنتج ومواصفاته ستظهر هنا عند إضافتها من إدارة المتجر.'}</p>
     {sizes.length > 0 && <div className="variant-group"><label>المقاس</label><div className="size-options">{sizes.map(size => { const variant = product.variants.find(v => v.size?.id === size.id && (!selected?.color || v.color?.id === selected.color.id)); return <button key={size.id} disabled={!variant || variant.in_stock === false} className={selected?.size?.id === size.id ? 'chosen' : ''} onClick={() => variant && onSelect(variant)}>{size.label}</button> })}</div></div>}
     {colors.length > 0 && <div className="variant-group"><label>اللون {selected?.color && <span>· {selected.color.name_ar}</span>}</label><div className="color-options">{colors.map(color => { const variant = product.variants.find(v => v.color?.id === color.id && (!selected?.size || v.size?.id === selected.size.id)); return <button key={color.id} disabled={!variant || variant.in_stock === false} className={selected?.color?.id === color.id ? 'chosen' : ''} style={{ '--swatch': color.hex } as React.CSSProperties} onClick={() => variant && onSelect(variant)} aria-label={color.name_ar}><i/></button> })}</div></div>}
     {product.variants.length === 0 ? <p className="muted">لا توجد خيارات منشورة لهذا المنتج حاليًا.</p> : <button className="primary-btn full-btn" disabled={!selected || selected.in_stock === false} onClick={onAdd}>{selected?.in_stock === false ? 'غير متاح حاليًا' : 'أضف للسلة'} <ShoppingBag size={17}/></button>}
