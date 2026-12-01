@@ -264,7 +264,7 @@ export default function App() {
           <path d="M165 115 228 99M460 179 417 207M164 379 219 414" stroke="#7774FF" strokeWidth="3" strokeLinecap="round" opacity=".42"/>
           <circle cx="331" cy="267" r="8" fill="#101014" stroke="#FF5738" strokeWidth="3"/><circle cx="331" cy="267" r="2" fill="#F4F0E8"/>
         </svg><div className="hero-light-slice"/></div><div className="hero-caption"><span>DWLY / FORM STUDY 01</span><b>FOLD<br/>INTO<br/>YOUR DAY.</b></div><span className="hero-index">CAIRO — 001</span><div className="hero-art-note"><span>01</span><span>FORM / FUNCTION / FEEL</span></div></div>
-      </section>
+      </section>}
       <main id="catalog" className="catalog-section">
         <div className="section-heading"><div><span className="eyebrow">THE DWLY EDIT</span><h2>{title}</h2><p>{page === 'home' ? 'قطع مختارة من الكتالوج المنشور.' : 'اكتشف المنتجات المتاحة في هذا القسم.'}</p></div><span className="result-count">{filteredProducts.length.toString().padStart(2, '0')} PRODUCTS</span></div>
         <div className="catalog-tools"><label className="search-box"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="دوّر على منتج..." aria-label="ابحث عن منتج"/><kbd>⌕</kbd></label><label className="sort-box"><SlidersHorizontal size={16}/><span>ترتيب حسب</span><select value={sort} onChange={e => setSort(e.target.value)}><option value="newest">الأحدث</option><option value="featured">المميزة</option><option value="price-asc">السعر: الأقل</option><option value="price-desc">السعر: الأعلى</option></select><ChevronDown size={14}/></label></div>
