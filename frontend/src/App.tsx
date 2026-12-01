@@ -239,15 +239,15 @@ export default function App() {
       <button className="icon-btn mobile-menu" aria-label="القائمة" onClick={() => setMobileNavOpen(value => !value) }><Menu size={21}/></button>
       <button className="wordmark" onClick={() => setNav('home')} aria-label="DWLY EGY الرئيسية"><span dir="ltr">dwly<span className="brand-dot">.</span>eg</span></button>
       <nav className="main-nav" aria-label="الأقسام">
-        <button className={page === 'men' ? 'active' : ''} onClick={() => setNav('men')}>رجالي</button>
-        <button className={page === 'women' ? 'active' : ''} onClick={() => setNav('women')}>حريمي</button>
-        <button className={page === 'shoes' ? 'active' : ''} onClick={() => setNav('shoes')}>أحذية</button>
+        <button className={page === 'men' ? 'active' : ''} onClick={() => setNav('men')}>{lang === 'ar' ? 'رجالي' : 'MEN'}</button>
+        <button className={page === 'women' ? 'active' : ''} onClick={() => setNav('women')}>{lang === 'ar' ? 'حريمي' : 'WOMEN'}</button>
+        <button className={page === 'shoes' ? 'active' : ''} onClick={() => setNav('shoes')}>{lang === 'ar' ? 'أحذية' : 'FOOTWEAR'}</button>
       </nav>
       {mobileNavOpen && <nav className="mobile-nav-panel" aria-label="أقسام المتجر"><button onClick={() => setNav('men')}>رجالي</button><button onClick={() => setNav('women')}>حريمي</button><button onClick={() => setNav('shoes')}>أحذية</button><button onClick={() => setNav('account')}>حسابي</button></nav>}
       <div className="header-actions">
         <button className="icon-btn account-action" aria-label="حسابي" onClick={() => setNav('account')}><UserRound size={20}/></button>
         {session && <button className="admin-entry" onClick={() => setNav('admin')}>الإدارة</button>}
-        <button className="cart-action" onClick={() => setCartOpen(true)}><ShoppingBag size={18}/><span>السلة</span><b>{count}</b></button>
+        <button className="language-toggle" onClick={() => setLang(value => value === 'ar' ? 'en' : 'ar')}>{lang === 'ar' ? 'EN' : 'عربي'}</button><button className="cart-action" onClick={() => setCartOpen(true)}><ShoppingBag size={18}/><span>{lang === 'ar' ? 'السلة' : 'BAG'}</span><b>{count}</b></button>
       </div>
     </header>
 
@@ -274,9 +274,9 @@ export default function App() {
 </section>
 <section className="sw-editorial"><span className="sw-editorial-mark">DWLY<br/>— EGY</span><p>{lang === "ar" ? "الشارع هو منصتنا. التفاصيل هي لغتنا. اختار القطعة اللي بتحكي عنك." : "THE STREET IS OUR CANVAS. DETAILS ARE OUR LANGUAGE. FIND THE PIECES THAT SPEAK FOR YOU."}</p><span className="sw-editorial-note">CULTURE / COMMUNITY / CLOTHING</span></section>}
       <main id="catalog" className="catalog-section">
-        <div className="section-heading"><div><span className="eyebrow">THE DWLY EDIT</span><h2>{title}</h2><p>{page === 'home' ? 'قطع مختارة من الكتالوج المنشور.' : 'اكتشف المنتجات المتاحة في هذا القسم.'}</p></div><span className="result-count">{filteredProducts.length.toString().padStart(2, '0')} PRODUCTS</span></div>
-        <div className="catalog-tools"><label className="search-box"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="دوّر على منتج..." aria-label="ابحث عن منتج"/><kbd>⌕</kbd></label><label className="sort-box"><SlidersHorizontal size={16}/><span>ترتيب حسب</span><select value={sort} onChange={e => setSort(e.target.value)}><option value="newest">الأحدث</option><option value="featured">المميزة</option><option value="price-asc">السعر: الأقل</option><option value="price-desc">السعر: الأعلى</option></select><ChevronDown size={14}/></label></div>
-        {!isSupabaseConfigured ? <div className="state-panel error-state">اتصال Supabase غير مُعد. لم نستخدم منتجات أو مخزونًا تجريبيًا بدلًا من البيانات الحقيقية.</div> : loading ? <div className="state-panel"><LoaderCircle className="spin"/> بنحمّل المنتجات من المتجر...</div> : loadError ? <div className="state-panel error-state">{loadError}<button onClick={() => void loadProducts()}>إعادة المحاولة</button></div> : filteredProducts.length === 0 ? <div className="empty-catalog"><div className="empty-mark">DWLY</div><h3>{products.length === 0 ? 'لسه مفيش منتجات منشورة' : 'مفيش نتائج للبحث ده'}</h3><p>{products.length === 0 ? 'لما تضيف منتجات حقيقية وتفعّل نشرها هتظهر هنا تلقائيًا.' : 'جرّب كلمة بحث تانية أو اختار قسم مختلف.'}</p>{query && <button className="text-btn" onClick={() => setQuery('')}>مسح البحث</button>}</div> : <div className="product-grid">{filteredProducts.map(product => <ProductCard key={product.id} product={product} onOpen={openProduct} />)}</div>}
+        <div className="section-heading"><div><span className="eyebrow">{lang === 'ar' ? 'اختيارات DWLY' : 'THE DWLY EDIT'}</span><h2>{lang === 'en' && page === 'home' ? 'NEW ARRIVALS' : title}</h2><p>{lang === 'ar' ? (page === 'home' ? 'أحدث القطع الحقيقية المتاحة في المتجر.' : 'اكتشف المنتجات المتاحة في هذا القسم.') : 'REAL PIECES. FRESH ENERGY.'}</p></div><span className="result-count">{filteredProducts.length.toString().padStart(2, '0')} PRODUCTS</span></div>
+        <div className="catalog-tools"><label className="search-box"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder={lang === 'ar' ? 'دوّر على منتج...' : 'SEARCH THE DROP...'} aria-label={lang === 'ar' ? 'ابحث عن منتج' : 'Search products'}/><kbd>⌕</kbd></label><label className="sort-box"><SlidersHorizontal size={16}/><span>ترتيب حسب</span><select value={sort} onChange={e => setSort(e.target.value)}><option value="newest">{lang === 'ar' ? 'الأحدث' : 'Newest'}</option><option value="featured">{lang === 'ar' ? 'المميزة' : 'Featured'}</option><option value="price-asc">{lang === 'ar' ? 'السعر: الأقل' : 'Price: low to high'}</option><option value="price-desc">{lang === 'ar' ? 'السعر: الأعلى' : 'Price: high to low'}</option></select><ChevronDown size={14}/></label></div>
+        {!isSupabaseConfigured ? <div className="state-panel error-state">اتصال Supabase غير مُعد. لم نستخدم منتجات أو مخزونًا تجريبيًا بدلًا من البيانات الحقيقية.</div> : loading ? <div className="state-panel"><LoaderCircle className="spin"/> بنحمّل المنتجات من المتجر...</div> : loadError ? <div className="state-panel error-state">{loadError}<button onClick={() => void loadProducts()}>إعادة المحاولة</button></div> : filteredProducts.length === 0 ? <div className="empty-catalog"><div className="empty-mark">DWLY</div><h3>{products.length === 0 ? 'لسه مفيش منتجات منشورة' : 'مفيش نتائج للبحث ده'}</h3><p>{products.length === 0 ? 'لما تضيف منتجات حقيقية وتفعّل نشرها هتظهر هنا تلقائيًا.' : 'جرّب كلمة بحث تانية أو اختار قسم مختلف.'}</p>{query && <button className="text-btn" onClick={() => setQuery('')}>مسح البحث</button>}</div> : <div className="product-grid">{filteredProducts.map(product => <ProductCard key={product.id} product={product} onOpen={openProduct} lang={lang} />)}</div>}
       </main>
     </>}
 
@@ -293,7 +293,7 @@ export default function App() {
   </div>
 }
 
-const ProductCard = memo(function ProductCard({ product, onOpen }: { product: Product; onOpen: (product: Product) => void }) {
+const ProductCard = memo(function ProductCard({ product, onOpen, lang }: { product: Product; onOpen: (product: Product) => void; lang: 'ar' | 'en' }) {
   const image = product.images[0]
   const displayPrice = product.variants.length
     ? Math.min(...product.variants.map(variant => Number(variant.price_override ?? product.base_price)))
@@ -302,7 +302,7 @@ const ProductCard = memo(function ProductCard({ product, onOpen }: { product: Pr
   return <article className="product-card"><button className="product-image" onClick={() => onOpen(product)} aria-label={`عرض ${product.name_ar}`}>
     {image ? <img src={productImageUrl(image.path) || ''} alt={image.alt_ar || product.name_ar} loading="lazy" decoding="async" width={600} height={800} sizes="(max-width: 640px) 48vw, (max-width: 900px) 30vw, 23vw" onError={e => { e.currentTarget.style.display = 'none' }}/> : <div className="image-placeholder"><span>DWLY<br/><small>NO IMAGE</small></span></div>}
     {product.is_featured && <span className="product-tag">اختيار DWLY</span>}{soldOut && <span className="product-tag sold-out">نفد المخزون</span>}<span className="quick-view">عرض المنتج <ArrowUpLeft size={15}/></span>
-  </button><div className="product-info"><div><span className="product-category">{product.category?.name_ar || 'DWLY EGY'}</span><h3>{product.name_ar}</h3></div><div className="product-prices"><b>{money(displayPrice)}</b>{product.compare_at_price && <del>{money(product.compare_at_price)}</del>}</div></div><button className="card-open" onClick={() => onOpen(product)}>اختار المقاس واللون <ArrowLeft size={15}/></button></article>
+  </button><div className="product-info"><div><span className="product-category">{product.category?.name_ar || 'DWLY EGY'}</span><h3>{lang === 'en' ? (product.name_en || product.name_ar) : product.name_ar}</h3></div><div className="product-prices"><b>{money(displayPrice)}</b>{product.compare_at_price && <del>{money(product.compare_at_price)}</del>}</div></div><button className="card-open" onClick={() => onOpen(product)}>{lang === 'ar' ? 'اختار المقاس واللون' : 'SELECT OPTIONS'} <ArrowLeft size={15}/></button></article>
 })
 function ProductDetail({ product, selected, onSelect, onBack, onAdd }: { product: Product; selected: ProductVariant | null; onSelect: (v: ProductVariant) => void; onBack: () => void; onAdd: () => void }) {
   const [activeImage, setActiveImage] = useState(0)
