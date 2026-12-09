@@ -262,20 +262,46 @@ export default function App() {
     {mode === 'live' && !isSupabaseConfigured && <div className="config-alert">اربط المشروع ببيانات Supabase في ملف <code>frontend/.env</code> لعرض الكتالوج الحقيقي.</div>}
 
     {selectedProduct ? <ProductDetail product={selectedProduct} selected={selectedVariant} onSelect={setSelectedVariant} onBack={() => setSelectedProduct(null)} onAdd={() => selectedVariant && void addToCart(selectedVariant)} /> : page === 'admin' ? <AdminDashboard session={session} onExit={() => setNav(session ? 'account' : 'home')} /> : page === 'account' ? <AccountPage session={session} authReady={authReady} authMode={authMode} setAuthMode={setAuthMode} email={email} setEmail={setEmail} password={password} setPassword={setPassword} fullName={fullName} setFullName={setFullName} phone={phone} setPhone={setPhone} busy={authBusy} error={authError} onSubmit={submitAuth} onSignOut={signOut} /> : <>
-      {page === 'home' && <section className="hero" aria-labelledby="dwly-home-title">
-        <div className="hero-copy"><span className="eyebrow"><i/> DWLY EGY — YOUR DAILY FORM</span><h1 id="dwly-home-title">اختار<br/><em>تكوينك.</em></h1><p>قطع تعيش معاك. خامات حقيقية، تفاصيل محسوبة، وشخصية مش محتاجة تشرح نفسها.</p><button className="primary-btn" onClick={() => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })}>اكتشف المجموعة <ArrowLeft size={17}/></button><div className="hero-meta"><span>DWLY / OBJECT 001</span><span>MADE FOR EVERYDAY MOTION</span></div></div>
-        <div className="hero-art" aria-label="تكوين DWLY المعماري المميز"><div className="hero-stage"><div className="hero-wall wall-back"/><div className="hero-wall wall-side"/><div className="hero-plinth"/><svg className="fold-object" viewBox="0 0 620 620" role="img" aria-label="منحوتة DWLY Fold ذات طيات معدنية وبرتقالية">
-          <defs><linearGradient id="dwly-brushed-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F4F0E8"/><stop offset=".16" stopColor="#8C8990"/><stop offset=".34" stopColor="#25232A"/><stop offset=".55" stopColor="#D5D0C7"/><stop offset=".7" stopColor="#38363D"/><stop offset="1" stopColor="#101014"/></linearGradient><linearGradient id="dwly-enamel" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stopColor="#FFB39B"/><stop offset=".3" stopColor="#FF5738"/><stop offset=".78" stopColor="#D83D24"/><stop offset="1" stopColor="#6B2119"/></linearGradient><linearGradient id="dwly-cut-shadow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#101014"/><stop offset=".5" stopColor="#48454E"/><stop offset="1" stopColor="#101014"/></linearGradient><filter id="dwly-object-shadow" x="-35%" y="-35%" width="170%" height="180%"><feGaussianBlur stdDeviation="16"/></filter></defs>
-          <ellipse cx="318" cy="498" rx="190" ry="42" fill="#000" opacity=".65" filter="url(#dwly-object-shadow)"/>
-          <path d="M135 112 350 55 493 164 331 274 474 375 285 500 132 405 306 292 134 190z" fill="#08080A" transform="translate(12 18)"/>
-          <path className="fold-surface" d="M132 104 350 48 493 157 331 267 474 368 285 493 132 398 306 285 134 183z" fill="url(#dwly-brushed-metal)" stroke="#F4F0E8" strokeOpacity=".6" strokeWidth="2"/>
-          <path d="M132 104 350 48 493 157 331 267 306 285 134 183 306 285 285 493 132 398 306 285 331 267 474 368 285 493" fill="none" stroke="#F4F0E8" strokeOpacity=".76" strokeWidth="3" strokeLinejoin="bevel"/>
-          <path className="fold-orange" d="M132 104 350 48 493 157 331 267 306 285 134 183 306 285 474 368 285 493 132 398 306 285 331 267 493 157 350 48 225 126 132 183 306 285z" fill="url(#dwly-enamel)" stroke="#FF5738" strokeWidth="1.5" strokeLinejoin="bevel"/>
-          <path d="M306 285 331 267 474 368 285 493 132 398 306 285 222 350 285 398 384 333z" fill="url(#dwly-cut-shadow)" stroke="#F4F0E8" strokeOpacity=".28" strokeWidth="1.5"/>
-          <path d="M177 95 350 48 493 157M331 267 474 368M306 285 285 493" fill="none" stroke="#F4F0E8" strokeWidth="2" strokeOpacity=".72"/>
-          <path d="M165 115 228 99M460 179 417 207M164 379 219 414" stroke="#7774FF" strokeWidth="3" strokeLinecap="round" opacity=".42"/>
-          <circle cx="331" cy="267" r="8" fill="#101014" stroke="#FF5738" strokeWidth="3"/><circle cx="331" cy="267" r="2" fill="#F4F0E8"/>
-        </svg><div className="hero-light-slice"/></div><div className="hero-caption"><span>DWLY / FORM STUDY 01</span><b>FOLD<br/>INTO<br/>YOUR DAY.</b></div><span className="hero-index">CAIRO — 001</span><div className="hero-art-note"><span>01</span><span>FORM / FUNCTION / FEEL</span></div></div>
+      {page === 'home' && <section className="hero hero-floating" aria-labelledby="dwly-home-title"
+        onPointerMove={event => {
+          const bounds = event.currentTarget.getBoundingClientRect()
+          const offsetX = (event.clientX - bounds.left) / bounds.width - 0.5
+          const offsetY = (event.clientY - bounds.top) / bounds.height - 0.5
+          event.currentTarget.querySelectorAll<HTMLElement>('.hero-float-layer').forEach(card => {
+            const depth = Number(card.dataset.depth || 1)
+            card.style.setProperty('--parallax-x', `${offsetX * -34 * depth}px`)
+            card.style.setProperty('--parallax-y', `${offsetY * -28 * depth}px`)
+          })
+        }}
+        onPointerLeave={event => event.currentTarget.querySelectorAll<HTMLElement>('.hero-float-layer').forEach(card => {
+          card.style.setProperty('--parallax-x', '0px')
+          card.style.setProperty('--parallax-y', '0px')
+        })}>
+        <div className="hero-copy hero-floating-copy">
+          <span className="eyebrow"><i/> DWLY EGY — YOUR DAILY FORM</span>
+          <h1 id="dwly-home-title">اختار<br/><em>تكوينك.</em></h1>
+          <p>قطع تعيش معاك. خامات حقيقية، تفاصيل محسوبة، وشخصية مش محتاجة تشرح نفسها.</p>
+          <button className="primary-btn" onClick={() => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })}>اكتشف المجموعة <ArrowLeft size={17}/></button>
+          <div className="hero-meta"><span>DWLY / OBJECT 001</span><span>MADE FOR EVERYDAY MOTION</span></div>
+        </div>
+        <div className="hero-product-field" aria-label="منتجات حقيقية من متجر DWLY">
+          {products.filter(product => product.images?.some(image => image.path)).slice(0, 5).map((product, index) => {
+            const image = product.images.find(item => item.is_primary) || product.images[0]
+            const price = product.variants.length
+              ? Math.min(...product.variants.map(variant => Number(variant.price_override ?? product.base_price)))
+              : Number(product.base_price)
+            return <div className={`hero-float-layer hero-float-layer-${index + 1}`} data-depth={index % 2 === 0 ? '1' : '0.72'} key={product.id}>
+              <button className="hero-product-card" onClick={() => openProduct(product)} aria-label={`عرض ${product.name_ar}`}>
+                <span className="hero-product-image"><img src={productImageUrl(image.path) || ''} alt={image.alt_ar || product.name_ar} loading={index < 2 ? 'eager' : 'lazy'} decoding="async" onError={event => { event.currentTarget.style.visibility = 'hidden' }}/></span>
+                <span className="hero-product-caption"><span>{product.category?.name_ar || 'DWLY / SELECTED'}</span><b>{product.name_ar}</b><strong>{money(price)}</strong></span>
+                <span className="hero-product-index">0{index + 1} / DWLY</span>
+              </button>
+            </div>
+          })}
+          <div className="hero-depth-orbit hero-depth-orbit-one" aria-hidden="true"/>
+          <div className="hero-depth-orbit hero-depth-orbit-two" aria-hidden="true"/>
+          <span className="hero-field-label">THE REAL PRODUCT EDIT <i/> CAIRO / EGYPT</span>
+        </div>
       </section>}
       <main id="catalog" className="catalog-section">
         {mode === 'demo' && <div className="demo-disclaimer"><b>DEMO CATALOG / 16 SAMPLE ITEMS</b><span>بيانات محلية منفصلة · الأسعار والمخزون للتجربة فقط · الصور مرجعية تجريبية</span></div>}
