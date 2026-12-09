@@ -1,37 +1,87 @@
-import React from 'react'
-const photo=(id:string)=>'https://images.unsplash.com/'+id+'?auto=format&fit=crop&w=720&q=84'
-const products=[
-['تيشيرت كور أسود','Core Heavy Tee — Black','T-SHIRT',690,'قطن ثقيل بقصة مستقيمة.','S / M / L / XL','أسود · أوف وايت','photo-1521572163474-6864f9cf17ab'],
-['تيشيرت كور أوف وايت','Core Heavy Tee — Ivory','T-SHIRT',690,'قطن ناعم بقصة يومية.','S / M / L / XL','أوف وايت · أسود','photo-1503342217505-b0a15ec3261c'],
-['تيشيرت DWLY برتقالي','DWLY Orange Tee','T-SHIRT',740,'قطعة بلون توقيعي وقصة relaxed.','S / M / L / XL','برتقالي · أسود','photo-1529139574466-a303027c1d8b'],
-['تيشيرت فحمي ثقيل','Heavy Charcoal Tee','T-SHIRT',720,'خامة ثقيلة وتشطيب هادئ.','S / M / L / XL','فحمي · رمادي','photo-1503341455253-b2e723bb3dbb'],
-['هودي أساسي أسود','Essential Hoodie — Black','HOODIE',1490,'هودي بوزن مريح وسطح قطني ناعم.','S / M / L / XL','أسود · أوف وايت','photo-1556821840-3a63f95609a7'],
-['هودي أساسي أوف وايت','Essential Hoodie — Ivory','HOODIE',1490,'قصة واسعة وغطاء رأس بتفاصيل نظيفة.','S / M / L / XL','أوف وايت · أسود','photo-1578681994506-b8f463449011'],
-['هودي يوتيليتي','Utility Hoodie','HOODIE',1590,'تفاصيل عملية وبنية واضحة للطبقات.','S / M / L / XL','أسود · زيتي','photo-1578768079052-aa76e52ff62e'],
-['هودي فورم أزرق','Blue Form Hoodie','HOODIE',1590,'درجة أزرق هادئة بقصة relaxed.','S / M / L / XL','أزرق · فحمي','photo-1551488831-00ddcb6c6bd3'],
-['سويتشيرت أسود مريح','Relaxed Sweatshirt — Black','SWEATSHIRT',1190,'طبقة داخلية ناعمة وكتف ساقط.','S / M / L / XL','أسود · رمادي','photo-1620799140408-edc6dcb6d633'],
-['سويتشيرت أوف وايت','Relaxed Sweatshirt — Ivory','SWEATSHIRT',1190,'قصة يومية بسيطة للارتداء المتعدد.','S / M / L / XL','أوف وايت · أسود','photo-1618354691373-d851c5c3a990'],
-['أوفرشيرت حجري','Stone Overshirt','OVERSHIRT',1290,'قميص طبقات بخامة متينة وجيوب عملية.','S / M / L / XL','حجري · أسود','photo-1598033129183-c4f50c736f10'],
-['أوفرشيرت يوتيليتي زيتي','Olive Utility Overshirt','OVERSHIRT',1390,'درجة زيتية وتفاصيل عملية.','S / M / L / XL','زيتي · حجري','photo-1596755389378-c31d21fd1273'],
-['بنطلون وايد أسود','Wide Trouser — Black','TROUSERS',1390,'قصة واسعة وخطوط مستقيمة.','30 / 32 / 34 / 36','أسود · حجري','photo-1506629905607-d9a9c1e5f9a1'],
-['بنطلون كارغو حجري','Stone Cargo Pant','TROUSERS',1590,'جيوب utility وتفاصيل عملية.','30 / 32 / 34 / 36','حجري · أسود','photo-1515886657613-9f3515b0c78f'],
-['سنيكر كورت أوف وايت','Court Sneaker — Ivory','SNEAKERS',2190,'تصميم low-top بخطوط بسيطة.','40 / 41 / 42 / 43 / 44','أوف وايت · أسود','photo-1495555961986-6d4c1ecb7be3'],
-['سنيكر رانر أسود','Runner Sneaker — Black','SNEAKERS',2490,'طبقات خامات وتوسيد للحركة اليومية.','40 / 41 / 42 / 43 / 44','أسود · رمادي','photo-1542291026-7eec264c27ff'],
-['شنطة كروس يوتيليتي','Utility Crossbody','BAG',890,'شنطة بحزام قابل للتعديل وتقسيم عملي.','ONE SIZE','أسود · زيتي','photo-1553062407-98eeb64c6a62'],
-['شنطة توت كانفاس فحمية','Canvas Tote — Charcoal','BAG',490,'كانفاس متين ومساحة واسعة.','ONE SIZE','فحمي · أوف وايت','photo-1584917865442-de89df76afd3'],
-['كاب ستراكتشر أسود','Structured Cap — Black','ACCESSORY',590,'كاب six-panel ببنية ثابتة وقفل قابل للتعديل.','ADJUSTABLE','أسود · أوف وايت','photo-1588850561407-ed78c282e89b'],
-['كاب ستراكتشر أوف وايت','Structured Cap — Ivory','ACCESSORY',590,'تصميم بسيط بدرجة فاتحة.','ADJUSTABLE','أوف وايت · أسود','photo-1521369479027-3f6e6f8e3d0c']
-] as const
-export default function DwlyProposedHero(){
- const move=(e:React.PointerEvent<HTMLElement>)=>{if(e.pointerType==='touch')return;const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;e.currentTarget.querySelectorAll<HTMLElement>('[data-depth]').forEach(el=>{const d=Number(el.dataset.depth||1);el.style.setProperty('--px',(x*-24*d)+'px');el.style.setProperty('--py',(y*-20*d)+'px')})}
- const reset=(e:React.PointerEvent<HTMLElement>)=>e.currentTarget.querySelectorAll<HTMLElement>('[data-depth]').forEach(el=>{el.style.setProperty('--px','0px');el.style.setProperty('--py','0px')})
- return <section className="dwly-proposed-hero" onPointerMove={move} onPointerLeave={reset} aria-labelledby="dwly-proposed-title">
-  <div className="dwly-proposed-field" aria-label="20 proposed collection product cards">{products.map((p,i)=><article className="dwly-proposed-card" data-depth={String((i%4+1)*.35)} key={i}>
-   <div className="dwly-proposed-photo"><img src={photo(p[7])} alt={p[1]} loading={i<8?'eager':'lazy'} decoding="async"/></div>
-   <div className="dwly-proposed-meta"><span>{String(i+1).padStart(2,'0')} / {p[2]}</span><b>{p[0]}</b><small>{p[1]}</small><strong>{p[3].toLocaleString('en-EG')} EGP</strong></div>
-   <div className="dwly-proposed-details"><p>{p[4]}</p><span>المقاسات: {p[5]}</span><span>الألوان: {p[6]}</span></div>
-  </article>)}</div>
-  <div className="dwly-central-stage"><span className="dwly-stage-kicker">DWLY EGY / FOUNDING EDITION · 001—020</span><h1 id="dwly-proposed-title">FORM<br/><em>IN MOTION.</em></h1><p>مجموعة تأسيسية مقترحة من 20 قطعة — تصميم واستكشاف بصري.</p><div className="dwly-stage-rule"><i/> PROPOSED COLLECTION <i/></div><b className="dwly-not-for-sale">غير مؤكدة المخزون · غير متاحة للبيع حاليًا</b><span className="dwly-stage-index">20 OBJECTS / CAIRO, EGYPT</span></div>
-  <div className="dwly-hero-footnote"><span>DWLY / ORIGINAL 3D BRAND UNIVERSE</span><span>HOVER TO EXPLORE · VISUAL CONCEPT ONLY</span></div>
- </section>
+import React, { useMemo } from 'react'
+import type { Product } from '../../types'
+import { productImageUrl } from '../../lib/supabase'
+
+type Props = {
+  products: Product[]
+  loading: boolean
+  error: string
+  onOpen: (product: Product) => void
+}
+
+function getOffer(product: Product) {
+  const available = product.variants.filter(variant => variant.in_stock)
+  if (!available.length || !product.compare_at_price || product.compare_at_price <= 0) return null
+  const salePrice = Math.min(...available.map(variant => Number(variant.price_override ?? product.base_price)))
+  const originalPrice = Number(product.compare_at_price)
+  if (!Number.isFinite(salePrice) || !Number.isFinite(originalPrice) || salePrice <= 0 || originalPrice <= salePrice) return null
+  return { salePrice, originalPrice, discount: Math.round((1 - salePrice / originalPrice) * 100), availableCount: available.length }
+}
+
+function money(value: number) {
+  return new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 }).format(value) + ' ج.م'
+}
+
+export default function DwlyProposedHero({ products, loading, error, onOpen }: Props) {
+  const offers = useMemo(() => products
+    .filter(product => !product.id.startsWith('demo-'))
+    .map(product => ({ product, offer: getOffer(product) }))
+    .filter((item): item is { product: Product; offer: NonNullable<ReturnType<typeof getOffer>> } => Boolean(item.offer))
+    .sort((a, b) => b.offer.discount - a.offer.discount), [products])
+
+  const move = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = (event.clientX - rect.left) / rect.width - .5
+    const y = (event.clientY - rect.top) / rect.height - .5
+    event.currentTarget.querySelectorAll<HTMLElement>('[data-depth]').forEach(element => {
+      const depth = Number(element.dataset.depth || 1)
+      element.style.setProperty('--px', (x * -24 * depth) + 'px')
+      element.style.setProperty('--py', (y * -20 * depth) + 'px')
+    })
+  }
+  const reset = (event: React.PointerEvent<HTMLElement>) => event.currentTarget.querySelectorAll<HTMLElement>('[data-depth]').forEach(element => {
+    element.style.setProperty('--px', '0px')
+    element.style.setProperty('--py', '0px')
+  })
+
+  return <section className="dwly-proposed-hero dwly-live-offers-hero" onPointerMove={move} onPointerLeave={reset} aria-labelledby="dwly-proposed-title">
+    {offers.length > 0 && <div className="dwly-proposed-field" aria-label="عروض منتجات المتجر الحقيقية">
+      {offers.map(({ product, offer }, index) => {
+        const image = product.images[0]
+        const availableVariants = product.variants.filter(variant => variant.in_stock)
+        return <article className="dwly-proposed-card dwly-live-offer-card" data-depth={String((index % 4 + 1) * .35)} key={product.id}>
+          <button className="dwly-proposed-hit" onClick={() => onOpen(product)} aria-label={'عرض تفاصيل ' + product.name_ar}>
+            <div className="dwly-proposed-photo">
+              {image ? <img src={productImageUrl(image.path) || ''} alt={image.alt_ar || product.name_ar} loading={index < 8 ? 'eager' : 'lazy'} decoding="async" onError={event => { event.currentTarget.style.display = 'none' }} /> : <div className="image-placeholder"><span>DWLY</span></div>}
+            </div>
+            <div className="dwly-proposed-meta">
+              <span>{String(index + 1).padStart(2, '0')} / {product.category?.name_en || product.category?.name_ar || 'DWLY OFFER'}</span>
+              <b>{product.name_ar}</b>
+              <small>{product.name_en || product.slug}</small>
+              <strong>{money(offer.salePrice)}</strong>
+              <del>{money(offer.originalPrice)}</del>
+              <em className="dwly-live-discount">خصم {offer.discount}%</em>
+            </div>
+            <div className="dwly-proposed-details">
+              <p>{product.description_ar || product.description_en || 'تفاصيل المنتج من كتالوج DWLY.'}</p>
+              <span>{availableVariants.length} اختيار متاح حاليًا</span>
+              <span>اضغط لاختيار المقاس واللون وإضافة المنتج للسلة</span>
+            </div>
+          </button>
+        </article>
+      })}
+    </div>}
+    <div className={'dwly-central-stage' + (offers.length === 0 ? ' dwly-no-live-offers' : '')}>
+      <span className="dwly-stage-kicker">DWLY EGY / LIVE STORE OFFERS</span>
+      <h1 id="dwly-proposed-title">FORM<br/><em>IN MOTION.</em></h1>
+      <p>عروض حقيقية من كتالوج DWLY — السعر والتوافر حسب بيانات المنتج المنشورة.</p>
+      {loading ? <b className="dwly-offer-state">جاري تحميل العروض من المتجر...</b>
+        : error ? <b className="dwly-offer-state dwly-offer-error">{error}</b>
+        : offers.length === 0 ? <b className="dwly-offer-state">لا توجد حاليًا منتجات منشورة بعروض مؤكدة ومتاحة. تابعنا لاكتشاف العروض عند توفرها.</b>
+        : <div className="dwly-stage-rule"><i/> {offers.length} LIVE OFFERS <i/></div>}
+      <span className="dwly-stage-index">REAL CATALOG / VERIFIED PRICES & AVAILABILITY</span>
+    </div>
+    <div className="dwly-hero-footnote"><span>DWLY / ORIGINAL 3D BRAND UNIVERSE</span><span>SELECT AN OFFER TO EXPLORE</span></div>
+  </section>
 }
