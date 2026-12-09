@@ -13,14 +13,6 @@ import DwlyProposedHero from './components/storefront/DwlyProposedHero'
 const CART_KEY = 'dwly_egy_guest_cart_v1'
 const DEMO_CART_KEY = 'dwly_egy_demo_cart_v1'
 const isDeployedBuild = import.meta.env.PROD
-const PREVIEW_HERO_PRODUCTS = [
-  { id: 'preview-tee', name: 'Essential Heavyweight Tee', category: 'T-SHIRT / 01', price: 890, image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=88', alt: 'Premium heavyweight cotton T-shirt on neutral studio background' },
-  { id: 'preview-hoodie', name: 'Form Oversized Hoodie', category: 'HOODIE / 02', price: 1490, image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=88', alt: 'Premium oversized hoodie product photography' },
-  { id: 'preview-sneaker', name: 'Motion Low Sneaker', category: 'SNEAKERS / 03', price: 2190, image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=88', alt: 'Modern sneaker photographed as a premium product' },
-  { id: 'preview-bag', name: 'Utility Crossbody', category: 'ACCESSORIES / 04', price: 790, image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=88', alt: 'Minimal utility backpack accessory product photo' },
-  { id: 'preview-cap', name: 'Structure Six Panel', category: 'ACCESSORIES / 05', price: 590, image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=900&q=88', alt: 'Minimal cap product photography' },
-] as const
-const isPreviewHeroDemo = import.meta.env.VITE_DWLY_HERO_DEMO === '1'
 type StoreMode = 'demo' | 'live'
 type Page = 'home' | 'men' | 'women' | 'shoes' | 'account' | 'admin'
 type GuestLine = { variantId: string; quantity: number }
