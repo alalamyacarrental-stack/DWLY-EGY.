@@ -1,3 +1,4 @@
+import BrandLogo from './components/BrandLogo'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AlertCircle, ArrowRight, BarChart3, Check, ImagePlus, LoaderCircle, Package, Plus, RefreshCw, ShoppingCart, Tags, Users, Warehouse, X } from 'lucide-react'
 import type { Session } from '@supabase/supabase-js'
@@ -144,9 +145,9 @@ export default function AdminDashboard({ session, onExit }: { session:Session|nu
   const adjustStock = async(id:string)=>{if(!supabase)return;const delta=Number(stockDelta[id]);if(!Number.isInteger(delta)||delta===0){setError('اكتب فرق كمية صحيح، موجب للإضافة وسالب للخصم.');return}setBusy(true);setError('');const r=await supabase.rpc('admin_adjust_inventory',{p_variant_id:id,p_delta:delta,p_reason:'adjustment',p_note:'تعديل من لوحة إدارة DWLY EGY'});if(r.error)setError(message(r.error));else{setNotice(`تم تحديث المخزون إلى ${r.data} قطعة.`);setStockDelta(v=>({...v,[id]:''}));await loadAll()}setBusy(false)}
   const changeOrder = async(o:OrderRow,next:string)=>{if(!supabase)return;setBusy(true);setError('');const r=await supabase.rpc('admin_set_order_status',{p_order_id:o.id,p_status:next,p_note:orderNotes[o.id]||null});if(r.error)setError(message(r.error));else{setNotice(`تم تحديث حالة الطلب ${o.order_number}.`);await loadAll()}setBusy(false)}
 
-  if(checking)return <main className="admin-page"><div className="state-panel"><LoaderCircle className="spin"/> جاري التحقق من صلاحيات الإدارة...</div></main>
-  if(!session)return <main className="admin-page"><h1>لوحة الإدارة</h1><p>سجّل الدخول بحساب الإدارة أولًا.</p><button className="primary-btn" onClick={onExit}>العودة لتسجيل الدخول</button></main>
-  if(!authorized)return <main className="admin-page"><div className="admin-denied"><AlertCircle size={36}/><h1>الدخول للوحة الإدارة غير متاح</h1><p>{error||'الحساب الحالي ليس لديه صلاحية إدارة المتجر.'}</p><p>لا يمكن منح الصلاحية من الموقع نفسه. يتم تعيين أول Admin بأمان من Supabase بعد التأكد من البريد الإلكتروني للحساب.</p><button className="outline-btn" onClick={onExit}>العودة للمتجر</button></div></main>
+  if(checking)return <main className="admin-page"><div className="page-brand-mark"><BrandLogo compact /></div><div className="state-panel"><LoaderCircle className="spin"/> جاري التحقق من صلاحيات الإدارة...</div></main>
+  if(!session)return <main className="admin-page"><div className="page-brand-mark"><BrandLogo compact /></div><h1>لوحة الإدارة</h1><p>سجّل الدخول بحساب الإدارة أولًا.</p><button className="primary-btn" onClick={onExit}>العودة لتسجيل الدخول</button></main>
+  if(!authorized)return <main className="admin-page"><div className="page-brand-mark"><BrandLogo compact /></div><div className="admin-denied"><AlertCircle size={36}/><h1>الدخول للوحة الإدارة غير متاح</h1><p>{error||'الحساب الحالي ليس لديه صلاحية إدارة المتجر.'}</p><p>لا يمكن منح الصلاحية من الموقع نفسه. يتم تعيين أول Admin بأمان من Supabase بعد التأكد من البريد الإلكتروني للحساب.</p><button className="outline-btn" onClick={onExit}>العودة للمتجر</button></div></main>
 
   const nav: Array<{id:Tab;label:string;icon:any}>=[{id:'overview',label:'نظرة عامة',icon:BarChart3},{id:'products',label:'المنتجات',icon:Package},{id:'categories',label:'الأقسام',icon:Tags},{id:'stock',label:'المخزون',icon:Warehouse},{id:'orders',label:'الطلبات',icon:ShoppingCart},{id:'customers',label:'العملاء',icon:Users}]
   return <main className="admin-page" dir="rtl">
