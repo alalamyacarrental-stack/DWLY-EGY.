@@ -11,6 +11,14 @@ import AdminDashboard from './AdminDashboard'
 const CART_KEY = 'dwly_egy_guest_cart_v1'
 const DEMO_CART_KEY = 'dwly_egy_demo_cart_v1'
 const isDeployedBuild = import.meta.env.PROD
+const PREVIEW_HERO_PRODUCTS = [
+  { id: 'preview-tee', name: 'Essential Heavyweight Tee', category: 'T-SHIRT / 01', price: 890, image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=88', alt: 'Premium heavyweight cotton T-shirt on neutral studio background' },
+  { id: 'preview-hoodie', name: 'Form Oversized Hoodie', category: 'HOODIE / 02', price: 1490, image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=88', alt: 'Premium oversized hoodie product photography' },
+  { id: 'preview-sneaker', name: 'Motion Low Sneaker', category: 'SNEAKERS / 03', price: 2190, image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=88', alt: 'Modern sneaker photographed as a premium product' },
+  { id: 'preview-bag', name: 'Utility Crossbody', category: 'ACCESSORIES / 04', price: 790, image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=88', alt: 'Minimal utility backpack accessory product photo' },
+  { id: 'preview-cap', name: 'Structure Six Panel', category: 'ACCESSORIES / 05', price: 590, image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=900&q=88', alt: 'Minimal cap product photography' },
+] as const
+const isPreviewHeroDemo = import.meta.env.VITE_DWLY_HERO_DEMO === '1'
 type StoreMode = 'demo' | 'live'
 type Page = 'home' | 'men' | 'women' | 'shoes' | 'account' | 'admin'
 type GuestLine = { variantId: string; quantity: number }
@@ -284,23 +292,34 @@ export default function App() {
           <button className="primary-btn" onClick={() => document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' })}>اكتشف المجموعة <ArrowLeft size={17}/></button>
           <div className="hero-meta"><span>DWLY / OBJECT 001</span><span>MADE FOR EVERYDAY MOTION</span></div>
         </div>
-        <div className="hero-product-field" aria-label="منتجات حقيقية من متجر DWLY">
-          {products.filter(product => product.images?.some(image => image.path)).slice(0, 5).map((product, index) => {
-            const image = product.images.find(item => item.is_primary) || product.images[0]
-            const price = product.variants.length
-              ? Math.min(...product.variants.map(variant => Number(variant.price_override ?? product.base_price)))
-              : Number(product.base_price)
-            return <div className={`hero-float-layer hero-float-layer-${index + 1}`} data-depth={index % 2 === 0 ? '1' : '0.72'} key={product.id}>
-              <button className="hero-product-card" onClick={() => openProduct(product)} aria-label={`عرض ${product.name_ar}`}>
-                <span className="hero-product-image"><img src={productImageUrl(image.path) || ''} alt={image.alt_ar || product.name_ar} loading={index < 2 ? 'eager' : 'lazy'} decoding="async" onError={event => { event.currentTarget.style.visibility = 'hidden' }}/></span>
-                <span className="hero-product-caption"><span>{product.category?.name_ar || 'DWLY / SELECTED'}</span><b>{product.name_ar}</b><strong>{money(price)}</strong></span>
-                <span className="hero-product-index">0{index + 1} / DWLY</span>
-              </button>
-            </div>
-          })}
+        <div className="hero-product-field" aria-label={isPreviewHeroDemo && !products.some(product => product.images?.some(image => image.path)) ? 'منتجات تجريبية للمعاينة البصرية فقط' : 'منتجات حقيقية من متجر DWLY'}>
+          {(() => {
+            const liveProducts = products.filter(product => product.images?.some(image => image.path)).slice(0, 5)
+            if (liveProducts.length) return liveProducts.map((product, index) => {
+              const image = product.images.find(item => item.is_primary) || product.images[0]
+              const price = product.variants.length
+                ? Math.min(...product.variants.map(variant => Number(variant.price_override ?? product.base_price)))
+                : Number(product.base_price)
+              return <div className={`hero-float-layer hero-float-layer-${index + 1}`} data-depth={index % 2 === 0 ? '1' : '0.72'} key={product.id}>
+                <button type="button" className="hero-product-card" onClick={() => openProduct(product)} aria-label={`عرض ${product.name_ar}`}>
+                  <span className="hero-product-image"><img src={productImageUrl(image.path) || ''} alt={image.alt_ar || product.name_ar} loading={index < 2 ? 'eager' : 'lazy'} decoding="async" onError={event => { event.currentTarget.style.visibility = 'hidden' }}/></span>
+                  <span className="hero-product-caption"><span>{product.category?.name_ar || 'DWLY / SELECTED'}</span><b>{product.name_ar}</b><strong>{money(price)}</strong></span>
+                  <span className="hero-product-index">0{index + 1} / DWLY</span>
+                </button>
+              </div>
+            })
+            if (!isPreviewHeroDemo) return null
+            return PREVIEW_HERO_PRODUCTS.map((product, index) => <div className={`hero-float-layer hero-float-layer-${index + 1} hero-preview-sample`} data-depth={index % 2 === 0 ? '1' : '0.72'} key={product.id}>
+              <article className="hero-product-card" aria-label={`${product.name} — نموذج عرض تجريبي`}>
+                <span className="hero-product-image"><img src={product.image} alt={product.alt} loading={index < 2 ? 'eager' : 'lazy'} decoding="async"/></span>
+                <span className="hero-product-caption"><span>{product.category}</span><b>{product.name}</b><strong>{money(product.price)}</strong></span>
+                <span className="hero-product-index">PREVIEW / 0{index + 1}</span>
+              </article>
+            </div>)
+          })()}
           <div className="hero-depth-orbit hero-depth-orbit-one" aria-hidden="true"/>
           <div className="hero-depth-orbit hero-depth-orbit-two" aria-hidden="true"/>
-          <span className="hero-field-label">THE REAL PRODUCT EDIT <i/> CAIRO / EGYPT</span>
+          <span className="hero-field-label">{isPreviewHeroDemo && !products.some(product => product.images?.some(image => image.path)) ? 'VISUAL PREVIEW / SAMPLE PRODUCTS' : 'THE REAL PRODUCT EDIT'} <i/> CAIRO / EGYPT</span>
         </div>
       </section>}
       <main id="catalog" className="catalog-section">
