@@ -10,7 +10,7 @@ import AdminDashboard from './AdminDashboard'
 
 const CART_KEY = 'dwly_egy_guest_cart_v1'
 const DEMO_CART_KEY = 'dwly_egy_demo_cart_v1'
-const PRODUCTION_HOSTS = new Set(['dwly-egy.vercel.app', 'dwly-4ppz1wl0e-alalamyacarrental-stack.vercel.app'])
+const PRODUCTION_HOSTS = new Set(['dwly-egy.vercel.app', 'dwly-egy-alalamyacarrental-stack.vercel.app', 'dwly-4ppz1wl0e-alalamyacarrental-stack.vercel.app'])
 const isProductionHost = typeof window !== 'undefined' && PRODUCTION_HOSTS.has(window.location.hostname)
 type StoreMode = 'demo' | 'live'
 type Page = 'home' | 'men' | 'women' | 'shoes' | 'account' | 'admin'
