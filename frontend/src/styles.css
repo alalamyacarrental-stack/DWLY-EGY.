@@ -291,3 +291,19 @@
 @media(prefers-reduced-motion:reduce){.dwly-proposed-card,.dwly-proposed-photo img{animation:none!important;transition:none!important}.dwly-proposed-card{transform:none!important}.dwly-proposed-card:hover{transform:none!important}.dwly-proposed-details{display:none}}
 
 @media(max-width:600px){.dwly-proposed-field{padding-top:280px}.dwly-central-stage{position:absolute;top:16px;left:16px;right:16px;transform:none;width:auto;min-height:242px;margin:0}.dwly-proposed-hero{padding-top:0}.dwly-hero-footnote{position:relative;left:auto;right:auto;bottom:auto}}
+
+/* Real catalog offer cards — no local/demo product data */
+.dwly-live-offers-hero .dwly-central-stage.dwly-no-live-offers{width:min(72%,700px);min-height:38%;padding:clamp(26px,4vw,54px)}
+.dwly-proposed-hit{all:unset;display:flex;flex-direction:column;width:100%;height:100%;min-height:0;cursor:pointer;text-align:inherit;color:inherit}
+.dwly-proposed-hit:focus-visible{outline:2px solid var(--dwly-orange);outline-offset:3px}
+.dwly-live-offer-card{padding:0}
+.dwly-live-offer-card .dwly-proposed-photo{flex:1;min-height:0}
+.dwly-live-offer-card .dwly-proposed-meta{position:relative;gap:3px}
+.dwly-live-offer-card .dwly-proposed-meta del{font-size:8px;color:#a6a19b;text-align:left;direction:ltr}
+.dwly-live-discount{position:absolute;top:7px;left:7px;background:var(--dwly-orange);color:var(--dwly-black);font-size:8px;font-style:normal;font-weight:700;padding:4px 6px;direction:rtl}
+.dwly-offer-state{display:block;max-width:470px;margin:18px auto 10px;padding:12px 16px;border:1px solid #ff704f70;background:#ff573814;color:#ffad98;font-size:11px;line-height:1.9;font-weight:500}
+.dwly-offer-error{border-color:#a94a4a;background:#401d20;color:#ffd4d4}
+.dwly-live-offers-hero .dwly-central-stage h1{margin-bottom:14px}
+@media(max-width:900px){.dwly-live-offers-hero .dwly-central-stage.dwly-no-live-offers{width:min(78%,600px)}}
+@media(max-width:600px){.dwly-live-offers-hero .dwly-central-stage.dwly-no-live-offers{width:calc(100% - 32px);min-height:250px;padding:22px 18px}.dwly-live-offer-card .dwly-proposed-meta del{font-size:7px}.dwly-live-discount{font-size:7px}.dwly-offer-state{font-size:10px;margin:14px auto 8px}}
+@media(prefers-reduced-motion:reduce){.dwly-proposed-hit{transition:none!important}}
