@@ -272,7 +272,7 @@ export default function App() {
     {mode === 'live' && !isSupabaseConfigured && <div className="config-alert">اربط المشروع ببيانات Supabase في ملف <code>frontend/.env</code> لعرض الكتالوج الحقيقي.</div>}
 
     {selectedProduct ? <ProductDetail product={selectedProduct} selected={selectedVariant} onSelect={setSelectedVariant} onBack={() => setSelectedProduct(null)} onAdd={() => selectedVariant && void addToCart(selectedVariant)} /> : page === 'admin' ? <AdminDashboard session={session} onExit={() => setNav(session ? 'account' : 'home')} /> : page === 'account' ? <AccountPage session={session} authReady={authReady} authMode={authMode} setAuthMode={setAuthMode} email={email} setEmail={setEmail} password={password} setPassword={setPassword} fullName={fullName} setFullName={setFullName} phone={phone} setPhone={setPhone} busy={authBusy} error={authError} onSubmit={submitAuth} onSignOut={signOut} /> : <>
-      {page === 'home' && <DwlyProposedHero />}}
+      {page === 'home' && <DwlyProposedHero />}
       <main id="catalog" className="catalog-section">
         {mode === 'demo' && <div className="demo-disclaimer"><b>DEMO CATALOG / 16 SAMPLE ITEMS</b><span>بيانات محلية منفصلة · الأسعار والمخزون للتجربة فقط · الصور مرجعية تجريبية</span></div>}
         <div className="section-heading"><div><span className="eyebrow">THE DWLY EDIT</span><h2>{title}</h2><p>{page === 'home' ? 'قطع مختارة من الكتالوج المنشور.' : 'اكتشف المنتجات المتاحة في هذا القسم.'}</p></div><span className="result-count">{filteredProducts.length.toString().padStart(2, '0')} PRODUCTS</span></div>
