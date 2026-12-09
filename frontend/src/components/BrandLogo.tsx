@@ -1,0 +1,1 @@
+export default function BrandLogo({className='',compact=false}:{className?:string;compact?:boolean}){return <img className={'dwly-brand-logo '+(compact?'dwly-brand-logo-compact ':'')+className} src='/brand/dwly-logo.webp' alt='DWLY EGY' width={475} height={394} decoding='async' />}
