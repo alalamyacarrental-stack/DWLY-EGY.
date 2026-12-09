@@ -10,8 +10,7 @@ import AdminDashboard from './AdminDashboard'
 
 const CART_KEY = 'dwly_egy_guest_cart_v1'
 const DEMO_CART_KEY = 'dwly_egy_demo_cart_v1'
-const PRODUCTION_HOSTS = new Set(['dwly-egy.vercel.app', 'dwly-egy-alalamyacarrental-stack.vercel.app', 'dwly-4ppz1wl0e-alalamyacarrental-stack.vercel.app'])
-const isProductionHost = typeof window !== 'undefined' && PRODUCTION_HOSTS.has(window.location.hostname)
+const isDeployedBuild = import.meta.env.PROD
 type StoreMode = 'demo' | 'live'
 type Page = 'home' | 'men' | 'women' | 'shoes' | 'account' | 'admin'
 type GuestLine = { variantId: string; quantity: number }
@@ -28,7 +27,7 @@ function readGuestCart(key = CART_KEY): GuestLine[] {
 }
 
 export default function App() {
-  const [mode, setMode] = useState<StoreMode>(() => isProductionHost ? 'live' : localStorage.getItem('dwly_store_mode') === 'live' ? 'live' : 'demo')
+  const [mode, setMode] = useState<StoreMode>(() => isDeployedBuild ? 'live' : localStorage.getItem('dwly_store_mode') === 'live' ? 'live' : 'demo')
   const [page, setPage] = useState<Page>('home')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [products, setProducts] = useState<Product[]>([])
@@ -43,7 +42,7 @@ export default function App() {
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null)
   const [cartOpen, setCartOpen] = useState(false)
   const [cartLines, setCartLines] = useState<CartLine[]>([])
-  const [guestLines, setGuestLines] = useState<GuestLine[]>(() => readGuestCart(isProductionHost || localStorage.getItem('dwly_store_mode') === 'live' ? CART_KEY : DEMO_CART_KEY))
+  const [guestLines, setGuestLines] = useState<GuestLine[]>(() => readGuestCart(isDeployedBuild || localStorage.getItem('dwly_store_mode') === 'live' ? CART_KEY : DEMO_CART_KEY))
   const [notice, setNotice] = useState('')
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin')
   const [authBusy, setAuthBusy] = useState(false)
@@ -56,7 +55,7 @@ export default function App() {
   const [orderConfirmation, setOrderConfirmation] = useState<{ order_number: string; total: number } | null>(null)
 
   const loadProducts = useCallback(async () => {
-    if (mode === 'demo' && !isProductionHost) { const { DEMO_PRODUCTS } = await import('./demoCatalog'); setProducts(DEMO_PRODUCTS); setLoadError(''); setLoading(false); return }
+    if (mode === 'demo' && !isDeployedBuild) { const { DEMO_PRODUCTS } = await import('./demoCatalog'); setProducts(DEMO_PRODUCTS); setLoadError(''); setLoading(false); return }
     if (!supabase) { setProducts([]); setLoadError(''); setLoading(false); return }
     setLoading(true); setLoadError('')
     const { data, error } = await supabase.from('products').select(`
@@ -237,7 +236,7 @@ export default function App() {
     if (mode === 'live' && session?.user) await refreshRemoteCart(session.user.id);
     await loadProducts();
   }
-  const switchMode = (next: StoreMode) => { if (isProductionHost || next === mode) return; setMode(next); localStorage.setItem('dwly_store_mode', next); setGuestLines(readGuestCart(next === 'demo' ? DEMO_CART_KEY : CART_KEY)); setCartLines([]); setSelectedProduct(null); setSelectedVariant(null); setCartOpen(false); setCheckoutOpen(false); setOrderConfirmation(null); setPage('home'); setNotice(next === 'demo' ? 'DEMO MODE — بيانات محلية ولا توجد طلبات حقيقية.' : 'LIVE STORE — بيانات المتجر الحقيقية.'); }
+  const switchMode = (next: StoreMode) => { if (isDeployedBuild || next === mode) return; setMode(next); localStorage.setItem('dwly_store_mode', next); setGuestLines(readGuestCart(next === 'demo' ? DEMO_CART_KEY : CART_KEY)); setCartLines([]); setSelectedProduct(null); setSelectedVariant(null); setCartOpen(false); setCheckoutOpen(false); setOrderConfirmation(null); setPage('home'); setNotice(next === 'demo' ? 'DEMO MODE — بيانات محلية ولا توجد طلبات حقيقية.' : 'LIVE STORE — بيانات المتجر الحقيقية.'); }
 
   const title = page === 'men' ? 'قسم الرجال' : page === 'women' ? 'قسم النساء' : page === 'shoes' ? 'الأحذية' : 'اختار اللي شبهك'
 
@@ -253,7 +252,7 @@ export default function App() {
       </nav>
       {mobileNavOpen && <nav className="mobile-nav-panel" aria-label="أقسام المتجر"><button onClick={() => setNav('men')}>رجالي</button><button onClick={() => setNav('women')}>حريمي</button><button onClick={() => setNav('shoes')}>أحذية</button><button onClick={() => setNav('account')}>حسابي</button></nav>}
       <div className="header-actions">
-        {!isProductionHost && <div className="mode-switch" role="group" aria-label="Store mode"><button className={mode === 'demo' ? 'selected' : ''} onClick={() => switchMode('demo')}>DEMO</button><button className={mode === 'live' ? 'selected' : ''} onClick={() => switchMode('live')}>LIVE</button></div>}
+        {!isDeployedBuild && <div className="mode-switch" role="group" aria-label="Store mode"><button className={mode === 'demo' ? 'selected' : ''} onClick={() => switchMode('demo')}>DEMO</button><button className={mode === 'live' ? 'selected' : ''} onClick={() => switchMode('live')}>LIVE</button></div>}
         <button className="icon-btn account-action" aria-label="حسابي" onClick={() => setNav('account')}><UserRound size={20}/></button>
         {mode === 'live' && session && <button className="admin-entry" onClick={() => setNav('admin')}>الإدارة</button>}
         <button className="cart-action" onClick={() => setCartOpen(true)}><ShoppingBag size={18}/><span>السلة</span><b>{count}</b></button>
