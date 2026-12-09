@@ -139,3 +139,9 @@
  .hero-product-card,.hero-float-layer:nth-child(n) .hero-product-card{animation:none}
  .hero-product-card:hover{transform:none!important}
 }
+
+/* Temporary visual-only catalog for the isolated Vercel Preview branch */
+.hero-preview-sample .hero-product-card{cursor:default}
+.hero-preview-sample .hero-product-card:hover{cursor:default}
+.hero-preview-sample .hero-product-image img{display:block;object-fit:cover}
+.hero-preview-sample .hero-product-caption b{min-height:1.5em}
